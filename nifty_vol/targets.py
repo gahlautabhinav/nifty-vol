@@ -40,10 +40,10 @@ def crr_american(n_steps=2000):
         if cp == -1:
             put_viol += int(am < eu or am < max(K - 100, 0))
         else:
-            call_gap = max(call_gap, (am - eu) / 100)
+            call_gap = max(call_gap, abs(am - eu) / 100)
     ok = put_viol == 0 and call_gap <= 1e-10
     return _t({"put_violations": put_viol, "max_call_gap_over_S": call_gap},
-              "American put >= European put and >= intrinsic; (American - European call)/S <= 1e-10", ok)
+              "American put >= European put and >= intrinsic; |American - European call|/S <= 1e-10", ok)
 
 
 # 3: MC error vs paths
@@ -61,7 +61,7 @@ def mc_within_3se(grid_seed, mc_seed, n_points=50, n_paths=100_000):
         res = mc_european(100, 100 * m[i], t[i], R, 0, s[i], 1, n_paths, seed=mc_seed + i)
         hits += abs(res.price - float(bsm_price(100, 100 * m[i], t[i], R, 0, s[i], 1))) <= 3 * res.se
     need = int(np.ceil(0.95 * n_points))
-    return _t(hits, f"at least {need} of {n_points} points within 3 SE", hits >= need, points=n_points)
+    return _t(int(hits), f"at least {need} of {n_points} points within 3 SE", hits >= need, points=n_points)
 
 
 # 4: variance reduction at equal paths
@@ -138,6 +138,8 @@ OOB_CASES = [  # (price, K, tau, cp, expected reason) on F = 100, r = 0.065
     (0.0, 80.0, 0.5, -1, "below_lower"),
     (float(1.01 * np.exp(-R * 0.5) * 100.0), 100.0, 0.5, 1, "above_upper"),
     (float(np.exp(-R * 0.5) * 100.0), 100.0, 0.5, -1, "above_upper"),
+    (float(0.9 * np.exp(-R * 0.5) * 10.0), 90.0, 0.5, 1, "below_lower"),  # strictly below
+    (float(1.01 * np.exp(-R * 0.5) * 100.0), 100.0, 0.5, -1, "above_upper"),  # strictly above D*K
     (5.0, 100.0, 0.0, 1, "no_time"),
 ]
 

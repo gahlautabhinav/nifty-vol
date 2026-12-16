@@ -54,6 +54,8 @@ def _run(payoff, n_steps, S, tau, r, q, sigma, n_paths, seed, antithetic, chunk)
     """payoff(path_stats) -> (Y, X); path_stats has 'last', 'mean', 'logmean', 'min' over monitoring dates."""
     if antithetic and n_paths % 2:
         raise ValueError("antithetic sampling needs an even n_paths")
+    if chunk < 2:
+        raise ValueError("chunk must be at least 2")
     if antithetic:
         chunk -= chunk % 2  # keep pairs whole within a chunk
     rng = np.random.Generator(np.random.PCG64(seed))

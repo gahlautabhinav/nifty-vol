@@ -113,6 +113,8 @@ def main(argv=None):
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
+    if a.quick and a.out.resolve() == (Path(__file__).resolve().parents[1] / "results"):
+        p.error("--quick numbers are not the reported ones: give --out a directory other than results/")
     t0 = time.time()
     res = pricers(a.out, a.quick)
     for k, v in res.items():

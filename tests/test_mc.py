@@ -34,6 +34,11 @@ def test_odd_antithetic_raises():
         mc_european(S, K, 1.0, R, 0.0, 0.2, 1, 200_001, seed=1, antithetic=True)
 
 
+def test_tiny_chunk_raises():
+    with pytest.raises(ValueError):
+        mc_european(S, K, 1.0, R, 0.0, 0.2, 1, 10, seed=1, antithetic=True, chunk=1)
+
+
 def test_remainder_chunk():
     res = mc_european(S, K, 1.0, R, 0.0, 0.2, 1, 250_000, seed=1, chunk=100_000)
     assert res.n_paths == 250_000

@@ -27,7 +27,7 @@
    "put_violations": 0,
    "max_call_gap_over_S": 0.0
   },
-  "target": "American put >= European put and >= intrinsic; (American - European call)/S <= 1e-10",
+  "target": "American put >= European put and >= intrinsic; |American - European call|/S <= 1e-10",
   "pass": true
  },
  "mc_se_slope": {
@@ -48,7 +48,7 @@
   ]
  },
  "mc_within_3se_share": {
-  "value": 49.0,
+  "value": 49,
   "target": "at least 48 of 50 points within 3 SE",
   "pass": true,
   "points": 50

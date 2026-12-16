@@ -14,5 +14,7 @@ def test_pricers_quick(tmp_path):
     for k in KEYS:
         assert {"value", "target", "pass"} <= res[k].keys(), k
     assert res["_meta"]["quick"] is True
+    refused = subprocess.run([sys.executable, str(script), "pricers", "--quick"], capture_output=True)
+    assert refused.returncode != 0  # quick numbers never overwrite results/
     for f in ("crr_convergence", "mc_convergence", "variance_reduction"):
         assert (tmp_path / "figures" / f"{f}.png").stat().st_size > 0

@@ -1,6 +1,7 @@
 import itertools
 
 import numpy as np
+import pytest
 
 from nifty_vol.bsm import bsm_price
 from nifty_vol.tree import crr_price
@@ -31,6 +32,16 @@ def test_american_bounds_on_target_grid():
             assert am >= eu and am >= max(K - 100, 0)
         else:  # no dividends: early exercise of a call is never optimal
             assert am - eu <= 1e-10 * 100
+
+
+def test_american_put_hull_example():
+    # Hull, Options Futures and Other Derivatives: S = K = 50, r = 10%, sigma = 40%, T = 5 months, 5 steps
+    assert crr_price(50, 50, 5 / 12, 0.1, 0, 0.4, -1, 5, american=True) == pytest.approx(4.48846, abs=1e-5)
+
+
+def test_american_call_early_exercise_with_dividends():
+    am = crr_price(100, 90, 1, R, 0.1, 0.2, 1, 2000, american=True)
+    assert am - crr_price(100, 90, 1, R, 0.1, 0.2, 1, 2000) > 0.5
 
 
 def test_american_put_converges():
