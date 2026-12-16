@@ -296,7 +296,10 @@ def hedge(out: Path, quick: bool):
         n_win, why, used = choose_window(monthly, cal, set(days) - miss)
     paths, dropped = build_paths(rows, cal, used) if used else ([], [])
     del rows
-    tb = _tbill(ROOT / "data" / "rbi_tbill_91d.csv")
+    tb_csv = ROOT / "data" / "rbi_tbill_91d.csv"
+    if not quick and not tb_csv.exists():
+        raise FileNotFoundError(f"{tb_csv} is committed; its absence is a file problem, not missing RBI data")
+    tb = _tbill(tb_csv)
 
     table, daily, ivfail = [], [], []
     pool = {"model": [], "market": []}
@@ -336,6 +339,7 @@ def hedge(out: Path, quick: bool):
                                    "mark_model": m.mark, "mark_market": k.mark, "option_flagged": p["flagged"][:-1],
                                    "delta": m.delta, "gamma": m.gamma, "pnl_model": m.pnl, "cost_6bps": a["model6"].cost,
                                    "gamma_term": m.gamma_term, "pnl_market": k.pnl, "iv_market": k.iv_mkt,
+                                   "iv_market_flagged": k.iv_flagged,
                                    "vega_dsigma": k.vega_dsigma}))
 
     def reg(df, cols):

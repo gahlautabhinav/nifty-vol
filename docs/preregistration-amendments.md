@@ -54,6 +54,6 @@ Each amendment is dated and committed separately from the tagged pre-registratio
 
 Both values come from RBI's own press releases, so A3's "no other source is substituted" still holds. The intent of A3 is the T-bill rate in force at entry; an auction with every bid rejected does not set one.
 
-**When.** Before any T-bill-rate hedge result existed, and before the full hedge run. One earlier smoke run (`make_results.py hedge --quick`, the last two paths, output discarded) had computed the path entering 2026-10-27 at the parity rate only; no T-bill-rate number was computed for any path.
+**When.** Before any T-bill-rate hedge result existed, and before the full hedge run. One earlier smoke run (`make_results.py hedge --quick`, the last two paths, output discarded) had computed the last two paths, entering 2026-09-29 and 2026-10-27, at the parity rate only; no T-bill-rate number was computed for any path. (Corrected after the P3 review: the first version of this sentence named only the 2026-10-27 path.)
 
 **Effect on targets.** None. The two affected rows of the A3 per-path table are marked "fallback: auction rejected" with the auction date used. All twelve RBI values, with URLs, are in `data/rbi_tbill_91d.csv`; `tests/test_rbi_tbill.py` recomputes each yield from its cut-off price.

@@ -62,5 +62,7 @@ def test_hedge_quick(tmp_path):
     res = json.loads((tmp_path / "hedge.json").read_text())
     assert res["_meta"]["quick"] is True and len(res["paths"]) == 2
     assert {"value", "target", "pass"} <= res["target_11"].keys()
+    header = (tmp_path / "hedge_paths.csv").read_text().splitlines()[0].split(",")
+    assert {"option_flagged", "iv_market_flagged", "pnl_model", "gamma_term"} <= set(header)
     for f in ("hedge_regression", "vrp"):
         assert (tmp_path / "figures" / f"{f}.png").stat().st_size > 0

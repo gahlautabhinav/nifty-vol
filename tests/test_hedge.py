@@ -147,12 +147,13 @@ def _rows(kw=None):
 
 
 def test_build_path_basic():
-    paths, dropped = build_paths(_rows(), CAL, [CAL[0], CAL[-1]])
+    paths, dropped = build_paths(_rows({4: {"settle": 24160.0}}), CAL, [CAL[0], CAL[-1]])
     assert dropped == [] and len(paths) == 1
     p = paths[0]
     assert p["K"] == 24000.0 and p["lot"] == 65 and p["entry"] == CAL[0]
     assert p["tau"][0] == pytest.approx(4 / 252) and p["tau"][-1] == 0
-    assert p["F"][0] == 24020.0 and p["F"][-1] == 24150.0
+    assert p["F"][0] == 24020.0 and p["F"][-1] == 24160.0  # expiry day: futures SttlmPric (close is 24150)
+    assert p["settle_minus_underlying"] == pytest.approx(24160.0 - 24149.0)
     assert p["D"] == pytest.approx(np.exp(-0.06 * 4 / 252), abs=2e-5)
     assert not p["flagged"].any()
 
@@ -193,3 +194,41 @@ def test_analyse_path_model_mark_equals_entry_close():
     assert a["sigma_imp"] == pytest.approx(0.15, abs=2e-3)  # closes rounded to 0.01
     assert a["pnl_unit"][0] - a["pnl_unit"][6] == pytest.approx(a["model6"].cost.sum()) and a["model6"].cost.sum() > 0
     assert a["pnl_rs"][0] == pytest.approx(65 * a["pnl_unit"][0])
+
+
+def test_market_iv_failure_carries_previous_iv_and_flags_the_day():
+    rows = _rows()
+    bad = (rows.date == CAL[3]) & (rows.kind == "CE") & (rows.strike == 24000.0)
+    rows.loc[bad, "close"] = 100.0  # F = 24210 on that day: below D*(F - K) ~ 210
+    p = build_paths(rows, CAL, [CAL[0], CAL[-1]])[0][0]
+    a = analyse_path(p, p["r"])
+    m = a["market"]
+    assert a["iv_flags"] == {"below_lower": 1}
+    assert list(m.iv_flagged) == [False, False, False, True]
+    assert m.iv_mkt.iloc[3] == m.iv_mkt.iloc[2]
+    assert m.vega_dsigma.iloc[2] == 0 and m.vega_dsigma.iloc[3] == 0  # carried IV, and no IV at expiry
+
+
+def _pooled(seed, transform):
+    rng = np.random.Generator(np.random.PCG64(seed))
+    ys, xs = [], []
+    for _ in range(12):  # one synthetic 12-path set, as in the calibration (pre-registration 8.1)
+        F = _gbm(rng, 24000.0, 0.12, 23)
+        h = hedge_path(F, _tau(23), K=24000.0, sigma=0.12, r=0.065, lot=1, cost_bps=0)
+        ys.append(transform(h, np.diff(F))[:-3])
+        xs.append(h.gamma_term.to_numpy()[:-3])
+    return ols(np.concatenate(ys), np.concatenate(xs))
+
+
+def test_wrong_delta_fails_the_band():
+    slope, _, r2 = _pooled(11, lambda h, dF: h.pnl.to_numpy() - 0.05 * dF)  # delta off by 0.05
+    assert not (0.85 <= slope <= 1.15 and r2 >= 0.85)
+
+
+def test_financing_error_shows_only_in_the_intercept():
+    """Limitation, not a target: a wrong financing term barely moves slope or R2, so the target-11
+    band does not catch it (contrary to the wording of pre-registration 8.1); only the intercept moves."""
+    ok = _pooled(11, lambda h, dF: h.pnl.to_numpy())
+    flip = _pooled(11, lambda h, dF: h.pnl.to_numpy() - 2 * h.financing.to_numpy())
+    assert flip[0] == pytest.approx(ok[0], abs=0.01) and flip[2] == pytest.approx(ok[2], abs=0.01)
+    assert flip[1] - ok[1] > 0.1

@@ -115,7 +115,10 @@ def build_paths(rows: pd.DataFrame, cal: list, monthly: list) -> tuple[list, lis
             continue
         calls = _calls(ent)
         order = sorted(calls.index, key=lambda k: (abs(k - fit.F), k))  # ties to the lower strike
-        K = order[0] if calls.volume[order[0]] > 0 else next(k for k in order if calls.volume[k] > 0)
+        K = next((k for k in order if calls.volume[k] > 0), None)
+        if K is None:
+            dropped.append({"expiry": str(E), "entry": str(entry), "reason": "no call of the held expiry traded on entry day"})
+            continue
         F, marks, flagged = [], [], []
         for d in days:
             day = by_day[d][by_day[d].expiry == E]
@@ -153,16 +156,18 @@ def analyse_path(p: dict, r: float) -> dict:
         return out
     model = {b: hedge_path(F, tau, K, sigma, r, 1, b) for b in (0, 6)}
     market = hedge_path(F, tau, K, sigma, r, 1, 0, marks=p["marks"])
-    iv, flags = [], Counter()
+    iv, iv_flag, flags = [], [], Counter()
     for t in range(len(F) - 1):
         s, why = implied_vol(float(p["marks"][t]), F[t], K, tau[t], r, 1)
         if why != "ok":
             flags[why] += 1
             s = iv[-1] if iv else sigma
         iv.append(s)
+        iv_flag.append(why != "ok")
     iv = np.array(iv)
     vega = black76_greeks(F[:-1], K, tau[:-1], r, iv, 1)["vega"]
     market["iv_mkt"] = iv
+    market["iv_flagged"] = iv_flag
     market["vega_dsigma"] = vega * np.diff(np.r_[iv, iv[-1]])  # no IV at tau = 0: last d-sigma is 0
     out.update({
         "model": model[0], "model6": model[6], "market": market, "iv_flags": dict(flags),
