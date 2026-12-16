@@ -44,8 +44,10 @@ def test_parity_robustness_variants():
     assert parity_forward(df, 100.0, TAU, window=(0.98, 1.02)).n_pairs == 5
     df.loc[df.strike >= 103, "volume"] = 50
     assert parity_forward(df, 100.0, TAU, min_volume=100).n_pairs == 8
-    fit = parity_forward(df.assign(settle=df.close), 100.0, TAU, price="settle")
-    assert fit.F == pytest.approx(F, abs=1e-10)
+    settle = df.close + np.where(df.kind == "CE", 0.5, 0.0)  # C - P shifted by 0.5 at every strike
+    fit = parity_forward(df.assign(settle=settle), 100.0, TAU, price="settle")
+    assert fit.F == pytest.approx(F + 0.5 / D, abs=1e-9)  # intercept D*F rises by 0.5
+    assert parity_forward(df.assign(settle=settle), 100.0, TAU).F == pytest.approx(F, abs=1e-10)  # default: closes
 
 
 def test_f_ref_monthly_and_weekly():

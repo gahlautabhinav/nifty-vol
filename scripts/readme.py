@@ -25,16 +25,17 @@ def load(root: Path = ROOT) -> dict:
     with open(res / "svi_params.csv", newline="") as f:
         d["svi_params"] = list(csv.DictReader(f))
     with open(root / "data" / "rbi_tbill_91d.csv", newline="", encoding="utf-8") as f:
-        d["tbill_yields"] = [float(r["cutoff_yield_pct"]) / 100 for r in csv.DictReader(f)]
+        d["tbill_yields"] = [float(r["cutoff_yield_pct"]) / 100 for r in csv.DictReader(f) if r["cutoff_yield_pct"].strip()]
     return d
 
 
 def test_counts(root: Path = ROOT) -> dict:
     def collect(*extra):
-        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", *extra], cwd=root,
-                             capture_output=True, text=True).stdout
+        run = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", *extra], cwd=root,
+                             capture_output=True, text=True)
+        out = run.stdout
         m = re.search(r"(\d+)(?:/\d+)? tests? collected", out)
-        if not m:
+        if run.returncode != 0 or re.search(r"\d+ errors?\b", out) or not m:  # collection errors
             raise RuntimeError(f"could not count tests: {out[-300:]}")
         return int(m.group(1))
 
@@ -120,9 +121,10 @@ def blocks(d: dict, tests: dict) -> dict:
         "| Parity fit variant | Slices | Median r | Interquartile range |", "|---|---|---|---|",
         *[f"| {names[k]} | {x['n_slices']} | {x['median_r']:.1%} | {x['p25_r']:.1%} to {x['p75_r']:.1%} |" for k, x in v.items()],
         "",
-        f"The parity D also feeds the implied vols (the quote is divided by D before the vol is solved), so a low D raises "
-        f"them: by {med:.1%} on the median slice, and by {1 / float(lo['D']) - 1:.0%} on the slice with the lowest D, "
-        f"{float(lo['D']):.4f} ({lo['date']}, expiry {lo['expiry']}, fitted on {lo['n_pairs']} pairs).",
+        f"The parity D also feeds the implied vols: the quote is divided by D before the vol is solved, so a low D raises "
+        f"the price fed to the solver, by {med:.1%} on the median slice and by {1 / float(lo['D']) - 1:.0%} on the slice with "
+        f"the lowest D, {float(lo['D']):.4f} ({lo['date']}, expiry {lo['expiry']}, fitted on {lo['n_pairs']} pairs). The implied "
+        "vol rises by about the same proportion near the money and by less in the wings.",
     ])
 
     rho = sum(abs(float(r["rho"])) >= 0.999 - 1e-6 for r in d["svi_params"])
@@ -163,14 +165,21 @@ def blocks(d: dict, tests: dict) -> dict:
         f"- **Implied minus realised vol** (no target): mean {vp['mean_vrp'] * 100:+.2f} vol points with the parity rate and "
         f"{vt['mean_vrp'] * 100:+.2f} with the T-bill rate; implied above realised on {vp['paths_sigma_imp_gt_real']} of {vp['n']} "
         f"and {vt['paths_sigma_imp_gt_real']} of {vt['n']} paths. With n = {vp['n']} this is no evidence either way.",
-        f"- **Hedged P&L:** {neg} of {len(paths)} paths lose at 0 bps even though the mean implied-minus-realised gap is positive. "
-        "The P&L of each path is the gamma-weighted sum of daily moves, so it depends on when the big moves came, not only on the "
-        "average vol.",
+        f"- **Hedged P&L:** {neg} of {len(paths)} paths lose at 0 bps, although implied exceeded realised (which predicts a loss "
+        f"for a long, hedged call) on only {vp['paths_sigma_imp_gt_real']} of the {vp['n']}. The P&L of a path is the gamma-weighted sum of "
+        "its daily moves, so it depends on when the big moves came, not only on the average realised vol.",
         f"- **Market-marked view** (no target): R² of daily P&L on the gamma term alone {mm['all_days']['gamma_only_r2']:.2f}, "
-        f"with vega·Δσ added {mm['all_days']['gamma_plus_vega_r2']:.2f} (n = {mm['all_days']['n']}). Day-to-day changes in the "
-        f"option's implied vol explain more of the real P&L than gamma does. {mm['flagged_option_days']} zero-volume days; "
-        f"{sum(mm['market_iv_failures'].values())} days with no daily IV solution, carried forward and flagged.",
+        f"with vega·Δσ added {mm['all_days']['gamma_plus_vega_r2']:.2f} (n = {mm['all_days']['n']}): day-to-day changes in the "
+        f"option's own implied vol add about as much explanatory power as the gamma term. {mm['flagged_option_days']} zero-volume "
+        f"days; {sum(mm['market_iv_failures'].values())} days with no daily IV solution, carried forward and flagged.",
+        f"- **Final settlement:** the largest gap between the futures settlement price and the underlying index close on "
+        f"expiry day, over all {len(paths)} expiries, is {max(abs(t['settle_minus_underlying']) for t in paths):g} index points.",
     ])
+    fb = sum(isinstance(t["tbill_rate"], dict) and t["tbill_rate"]["selection"].startswith("fallback") for t in paths)
+    b["a4_count"] = f"This applies to {fb} of the {len(paths)} entry dates."
+    w = h["window"]["monthly_expiries_used"]
+    b["hedge_window"] = (f"the {h['window']['paths']} NIFTY monthly expiries from {w[1][:7]} to {w[-1][:7]} "
+                         f"(the {'full pre-registered window' if h['window']['paths'] == 12 else 'fallback window'})")
 
     b["tests"] = (f"{tests['total']} tests; {tests['nse_data']} skipped without the local NSE files "
                   "(it needs `data/raw/`, which is not committed).")
@@ -189,5 +198,5 @@ def render(text: str, b: dict) -> str:
 def write(path: Path = ROOT / "README.md"):
     text = path.read_text(encoding="utf-8")
     new = render(text, blocks(load(), test_counts()))
-    path.write_text(new, encoding="utf-8")
+    path.write_text(new, encoding="utf-8", newline="\n")
     return new != text

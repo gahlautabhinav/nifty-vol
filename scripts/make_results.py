@@ -315,7 +315,7 @@ def hedge(out: Path, quick: bool):
                "K": p["K"], "lot": p["lot"],  # no raw NSE price is written to results/ (redistribution, §1.1)
                "parity_minus_futures_bps": (p["F_parity"] / float(p["F"][0]) - 1) * 1e4,
                "settle_minus_underlying": p["settle_minus_underlying"],
-               "parity": {"D": p["D"], "r": p["r"], "n_pairs": p["n_pairs"], "F": p["F_parity"],
+               "parity": {"D": p["D"], "r": p["r"], "n_pairs": p["n_pairs"],
                           "r_outside_0_15pct": not R_FLAG[0] <= p["r"] <= R_FLAG[1]},
                "sigma_real": a["sigma_real"],
                "parity_rate": {"sigma_imp": a["sigma_imp"], "vrp": a["sigma_imp"] - a["sigma_real"],

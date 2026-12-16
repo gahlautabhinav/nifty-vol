@@ -1,6 +1,6 @@
 # nifty-vol
 
-An option-pricing library in Python (Black–Scholes–Merton and Black-76, CRR trees, variance-reduced Monte Carlo, Greeks, an implied-vol solver), a NIFTY volatility surface built from NSE end-of-day F&O data (put–call-parity forwards, SVI fits, static-arbitrage checks), and a futures delta-hedging experiment on twelve NIFTY monthly options.
+An option-pricing library in Python (Black–Scholes–Merton and Black-76, CRR trees, variance-reduced Monte Carlo, Greeks, an implied-vol solver), a NIFTY volatility surface built from NSE end-of-day F&O data (put–call-parity forwards, SVI fits, static-arbitrage checks), and a futures delta-hedging experiment on NIFTY monthly options.
 
 Every target was written down and tagged (`git tag preregistration`) before any pricing code existed and before any NSE price was looked at: [docs/preregistration.md](docs/preregistration.md). Changes made afterwards are dated amendments: [docs/preregistration-amendments.md](docs/preregistration-amendments.md). Misses are reported as misses, and every number in this README is written by `scripts/make_results.py` from files in `results/`.
 
@@ -11,10 +11,12 @@ Every target was written down and tagged (`git tag preregistration`) before any 
 - **Pricers** (`nifty_vol/`): BSM with a dividend yield and Black-76 in closed form, with analytic Greeks; CRR binomial trees, European and American; Monte Carlo under exact GBM steps, chunked to keep memory flat, with antithetic variates and control variates for a European, an arithmetic-average Asian (geometric-Asian control) and a discretely monitored down-and-out barrier (checked against the Broadie–Glasserman–Kou-shifted closed form).
 - **Implied vol:** Brent's method on Black-76, returning NaN with a reason instead of raising when no solution exists (`below_lower`, `above_upper`, `no_time`, `vol_out_of_bracket`, `low_vega`, `bad_input`).
 - **NIFTY surface** for every trading day of November 2026: forward and discount factor per expiry from a put–call-parity regression, pre-registered quote filters, raw SVI per expiry, and butterfly and calendar checks on both the raw quotes and the fits.
-- **Delta-hedging experiment** on the 12 NIFTY monthly expiries from December 2025 to November 2026, with a notebook: [notebooks/delta_hedge.ipynb](notebooks/delta_hedge.ipynb).
-- **Tests:** <!-- results:tests -->
+- **Delta-hedging experiment**, with a notebook ([notebooks/delta_hedge.ipynb](notebooks/delta_hedge.ipynb)), on <!-- results:hedge_window -->
+the 12 NIFTY monthly expiries from 2025-12 to 2026-11 (the full pre-registered window)
+<!-- /results:hedge_window -->
+- **Tests**, run by CI on every push: <!-- results:tests -->
 93 tests; 1 skipped without the local NSE files (it needs `data/raw/`, which is not committed).
-<!-- /results:tests --> CI runs them on every push.
+<!-- /results:tests -->
 
 The American tree is tested against theory only. NIFTY index options are European and cash-settled, so it is never applied to NSE data.
 
@@ -49,7 +51,9 @@ Amendments, each dated and committed separately from the tag ([details](docs/pre
 
 - **A1, A2:** trading calendar extended into January and February 2027, because November 2026 slices include expiries that far out and NSE had not yet published its 2027 holidays.
 - **A3:** a sensitivity view of the hedge with the RBI 91-day T-bill rate in place of the parity rate (added after the surface results showed the parity rate is not a usable funding rate; before any hedge code).
-- **A4:** when the T-bill auction A3 selects had every bid rejected (no cut-off), the most recent earlier auction with a cut-off is used. This applies to two entry dates; decided before any T-bill-rate result existed.
+- **A4:** when the T-bill auction A3 selects had every bid rejected (no cut-off), the most recent earlier auction with a cut-off is used; decided before any T-bill-rate result existed. <!-- results:a4_count -->
+This applies to 2 of the 12 entry dates.
+<!-- /results:a4_count -->
 - **A5:** a wording correction found after the hedge results: target 11 does **not** detect an error in the premium-financing term (it moves only the regression intercept, which has no target). The band and the result are unchanged.
 
 ## Pricers
@@ -110,7 +114,7 @@ The rate implied by the parity fit, r = −ln D / τ, is **not a usable funding 
 | both legs traded ≥ 100 contracts | 107 | 15.4% | 12.3% to 21.8% |
 | settlement prices instead of closes | 114 | 18.5% | 9.8% to 44.5% |
 
-The parity D also feeds the implied vols (the quote is divided by D before the vol is solved), so a low D raises them: by 1.2% on the median slice, and by 34% on the slice with the lowest D, 0.7444 (2026-11-19, expiry 2026-12-22, fitted on 7 pairs).
+The parity D also feeds the implied vols: the quote is divided by D before the vol is solved, so a low D raises the price fed to the solver, by 1.2% on the median slice and by 34% on the slice with the lowest D, 0.7444 (2026-11-19, expiry 2026-12-22, fitted on 7 pairs). The implied vol rises by about the same proportion near the money and by less in the wings.
 <!-- /results:parity_rate -->
 
 ## Delta-hedging experiment
@@ -119,15 +123,16 @@ The parity D also feeds the implied vols (the quote is divided by D before the v
 
 **Paths.** Path *k* enters at the close of the previous monthly expiry day and exits at final settlement of expiry *k* (the futures settlement price on expiry day). The entry implied vol is solved from the entry-day option close on the entry-day futures close with the parity discount factor, and held fixed.
 
-**Daily P&L**, close to close, per unit: (C_{t+1} − C_t) − r·C_t·dt − δ_t·(F_{t+1} − F_t) − cost_t, with dt = 1/252. The option is marked at Black-76 with the fixed entry vol ("model marks"); entry and exit are the real close and the real settlement, so the per-path totals are real. Costs: 0 bps and a flat 6 bps of futures notional on every futures trade, labelled conservative (the largest single-trade cost in the window, STT plus exchange, SEBI and stamp charges with GST, is below it; §6.2 of the pre-registration itemises it).
+**Daily P&L**, close to close, per unit: (C_{t+1} − C_t) − r·C_t·dt − δ_t·(F_{t+1} − F_t) − cost_t, with dt = 1/252. The option is marked at Black-76 with the fixed entry vol ("model marks"); entry and exit are the real close and the real settlement, so the per-path totals are real. Costs: 0 bps and a flat 6 bps of futures notional on every futures trade, labelled conservative (the largest single-trade cost in the window, a futures sell: STT plus exchange and SEBI charges with GST, is below it; §6.2 of the pre-registration itemises it).
 
 **What the check shows.** With daily rebalancing the hedged P&L tracks ½·Γ·F²·((ΔF/F)² − σ²·dt) **approximately**. With model marks this follows from a Taylor expansion of the model itself, so target 11 verifies the hedging code and discretisation error; it is not an empirical finding. Near expiry gamma blows up and the approximation breaks down, which is why the target excludes the last 3 days of each path. It does not test the premium-financing term (amendment A5); that term is covered by unit tests.
 
 <!-- results:hedge_summary -->
 - **Implementation check (target 11), ✅ pass:** pooled over 12 paths without the last 3 days of each, slope 1.006, intercept -0.076, R² 0.993 (n = 208). All days (no target): slope 0.997, R² 0.911 (n = 244).
 - **Implied minus realised vol** (no target): mean +0.61 vol points with the parity rate and +0.65 with the T-bill rate; implied above realised on 6 of 12 and 6 of 12 paths. With n = 12 this is no evidence either way.
-- **Hedged P&L:** 9 of 12 paths lose at 0 bps even though the mean implied-minus-realised gap is positive. The P&L of each path is the gamma-weighted sum of daily moves, so it depends on when the big moves came, not only on the average vol.
-- **Market-marked view** (no target): R² of daily P&L on the gamma term alone 0.21, with vega·Δσ added 0.41 (n = 244). Day-to-day changes in the option's implied vol explain more of the real P&L than gamma does. 0 zero-volume days; 10 days with no daily IV solution, carried forward and flagged.
+- **Hedged P&L:** 9 of 12 paths lose at 0 bps, although implied exceeded realised (which predicts a loss for a long, hedged call) on only 6 of the 12. The P&L of a path is the gamma-weighted sum of its daily moves, so it depends on when the big moves came, not only on the average realised vol.
+- **Market-marked view** (no target): R² of daily P&L on the gamma term alone 0.21, with vega·Δσ added 0.41 (n = 244): day-to-day changes in the option's own implied vol add about as much explanatory power as the gamma term. 0 zero-volume days; 10 days with no daily IV solution, carried forward and flagged.
+- **Final settlement:** the largest gap between the futures settlement price and the underlying index close on expiry day, over all 12 expiries, is 0 index points.
 <!-- /results:hedge_summary -->
 
 ![Daily hedged P&L against the gamma term](results/figures/hedge_regression.png)

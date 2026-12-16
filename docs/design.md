@@ -4,7 +4,7 @@ Why the code is shaped the way it is, and every choice the [pre-registration](pr
 
 ## Shape of the code
 
-A flat package of vectorised NumPy functions, one module per concern, plus two scripts:
+A flat package of vectorised NumPy functions, one module per concern, plus scripts:
 
 | Module | Concern |
 |---|---|
@@ -17,7 +17,7 @@ A flat package of vectorised NumPy functions, one module per concern, plus two s
 | `forward`, `filters`, `svi`, `arb`, `surface` | parity forwards, quote filters, SVI, arbitrage checks, the per-day surface pipeline |
 | `hedge` | the futures delta hedge, path building from bhavcopy rows, regressions |
 
-`scripts/make_results.py` regenerates every result file and README number; `scripts/fetch_bhavcopy.py` downloads and verifies the NSE files.
+`scripts/make_results.py` regenerates every result file and, through `scripts/readme.py`, every README number; `scripts/fetch_bhavcopy.py` downloads and verifies the NSE files; `scripts/calibrate_targets.py` set the target bands on synthetic data before the tag.
 
 Two alternatives were considered and rejected. A QuantLib-style object model (instrument, process and engine classes) would have tripled the code for no new result. Wrapping an existing pricing library would have removed the pricing work the project exists to show; closed forms serve as test oracles instead.
 
