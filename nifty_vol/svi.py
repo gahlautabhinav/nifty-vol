@@ -34,7 +34,7 @@ def fit_svi(k, w, tau) -> SVIFit | None:
     best = None
     for rho, m, s in itertools.product((-0.7, -0.3, 0.3), (0.0, float(np.median(k))), (0.02, 0.1)):
         z0 = [max(w.min(), 1e-6), 0.1, rho, m, s]
-        res = least_squares(lambda z: svi_w(k, *_unpack(z)) - w, z0, bounds=(lo, hi), xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=5000)
+        res = least_squares(lambda z: svi_w(k, *_unpack(z)) - w, z0, bounds=(lo, hi), xtol=1e-10, ftol=1e-10, gtol=1e-10, max_nfev=500)
         if best is None or res.cost < best.cost:
             best = res
     p = tuple(float(v) for v in _unpack(best.x))
