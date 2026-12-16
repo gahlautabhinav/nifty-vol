@@ -28,6 +28,16 @@ SEED_VR_ANTITHETIC = 3303
 SEED_VR_ASIAN = 4404
 SEED_BARRIER = 5505
 
+# Seed-robustness check (reported only, no target): the stochastic targets 3a, 3b, 4a, 4b
+# and 5 re-run under 5 alternative seed sets, fixed here before that run.
+ALT_SEED_SETS = [
+    {"se_slope": 11, "grid": 12, "mc": 13, "anti": 14, "asian": 15, "barrier": 16},
+    {"se_slope": 21, "grid": 22, "mc": 23, "anti": 24, "asian": 25, "barrier": 26},
+    {"se_slope": 31, "grid": 32, "mc": 33, "anti": 34, "asian": 35, "barrier": 36},
+    {"se_slope": 41, "grid": 42, "mc": 43, "anti": 44, "asian": 45, "barrier": 46},
+    {"se_slope": 51, "grid": 52, "mc": 53, "anti": 54, "asian": 55, "barrier": 56},
+]
+
 INK, INK2, BLUE = "#191919", "#666666", "#257de0"
 
 
@@ -107,15 +117,48 @@ def pricers(out: Path, quick: bool):
     return res
 
 
+def _stochastic(seeds, quick=False):
+    n_mc = 20_000 if quick else 200_000
+    return {
+        "mc_se_slope": targets.mc_se_slope(seeds["se_slope"], ns=(1_000, 10_000, 100_000) if quick else (1_000, 10_000, 100_000, 1_000_000)),
+        "mc_within_3se_share": targets.mc_within_3se(seeds["grid"], seeds["mc"], n_paths=10_000 if quick else 100_000),
+        "vr_antithetic": targets.vr_antithetic(seeds["anti"], n_paths=n_mc),
+        "vr_asian_control": targets.vr_asian_control(seeds["asian"], n_paths=n_mc),
+        "barrier_bgk": targets.barrier_bgk(seeds["barrier"], n_paths=n_mc),
+    }
+
+
+def seed_robustness(out: Path, quick: bool):
+    """Targets 3a, 3b, 4a, 4b, 5 under the reported seeds plus ALT_SEED_SETS; no target."""
+    main_set = {"se_slope": SEED_SE_SLOPE, "grid": SEED_3SE_GRID, "mc": SEED_3SE_MC, "anti": SEED_VR_ANTITHETIC,
+                "asian": SEED_VR_ASIAN, "barrier": SEED_BARRIER}
+    sets = [main_set] + ALT_SEED_SETS
+    runs = [_stochastic(s, quick) for s in sets]
+    table = {}
+    for k in runs[0]:
+        vals = [float(r[k]["value"]) for r in runs]
+        table[k] = {"target": runs[0][k]["target"], "values": vals, "min": min(vals), "median": float(sorted(vals)[len(vals) // 2]),
+                    "max": max(vals), "passes": sum(r[k]["pass"] for r in runs), "seed_sets": len(sets)}
+    res = {"table": table, "seed_sets": sets, "_meta": {"quick": quick, "note": "reported only, no target; set 0 is the reported seed set"}}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "seed_robustness.json").write_text(json.dumps(res, indent=1, default=float))
+    return table
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("part", choices=["pricers"])
+    p.add_argument("part", choices=["pricers", "seed-robustness"])
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
     if a.quick and a.out.resolve() == (Path(__file__).resolve().parents[1] / "results"):
         p.error("--quick numbers are not the reported ones: give --out a directory other than results/")
     t0 = time.time()
+    if a.part == "seed-robustness":
+        for k, v in seed_robustness(a.out, a.quick).items():
+            print(f"{k:22s} {v['passes']}/{v['seed_sets']} pass  min={v['min']:.4g} median={v['median']:.4g} max={v['max']:.4g}")
+        print(f"done in {time.time() - t0:.0f}s")
+        return
     res = pricers(a.out, a.quick)
     for k, v in res.items():
         if not k.startswith("_"):
