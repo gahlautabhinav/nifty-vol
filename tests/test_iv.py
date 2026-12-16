@@ -1,35 +1,17 @@
-import itertools
-
 import numpy as np
 import pytest
 
-from nifty_vol.bsm import black76_greeks, black76_price
+from nifty_vol.bsm import black76_price
 from nifty_vol.iv import implied_vol, implied_vol_array
+from nifty_vol.targets import iv_roundtrip
 
 F, R = 100.0, 0.065
 
 
-def iv_roundtrip_max_error():
-    """Target 7 grid (docs/preregistration.md §8): returns (max |sigma_hat - sigma|, points used)."""
-    worst, used = 0.0, 0
-    for s, m, t, cp in itertools.product(
-        np.linspace(0.05, 1.0, 20), np.linspace(0.7, 1.3, 13), [1 / 252, 1 / 52, 0.25, 0.5, 1], [1, -1]
-    ):
-        K = m * F
-        if float(black76_greeks(F, K, t, R, s, cp)["vega"]) < 1e-4 * F:
-            continue
-        used += 1
-        v, why = implied_vol(float(black76_price(F, K, t, R, s, cp)), F, K, t, R, cp)
-        worst = np.inf if why != "ok" else max(worst, abs(v - s))
-        if worst == np.inf:
-            break
-    return worst, used
-
-
 def test_roundtrip_grid():
-    worst, used = iv_roundtrip_max_error()
-    assert used > 1000
-    assert worst <= 1e-6
+    res = iv_roundtrip()
+    assert res["points"] > 1000 and res["unsolved"] == 0
+    assert res["value"] <= 1e-6 and res["pass"]
 
 
 @pytest.mark.parametrize(

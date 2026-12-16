@@ -1,0 +1,18 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+KEYS = ["crr_european", "crr_american", "mc_se_slope", "mc_within_3se_share", "vr_antithetic", "vr_asian_control",
+        "barrier_bgk", "greeks", "iv_roundtrip"]
+
+
+def test_pricers_quick(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts" / "make_results.py"
+    subprocess.run([sys.executable, str(script), "pricers", "--quick", "--out", str(tmp_path)], check=True)
+    res = json.loads((tmp_path / "pricers.json").read_text())
+    for k in KEYS:
+        assert {"value", "target", "pass"} <= res[k].keys(), k
+    assert res["_meta"]["quick"] is True
+    for f in ("crr_convergence", "mc_convergence", "variance_reduction"):
+        assert (tmp_path / "figures" / f"{f}.png").stat().st_size > 0

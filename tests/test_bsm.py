@@ -1,11 +1,8 @@
-import itertools
-
 import numpy as np
 import pytest
 
-from nifty_vol.bsm import black76_greeks, black76_price, bsm_greeks, bsm_price
-
-EPS = np.finfo(float).eps
+from nifty_vol.bsm import black76_greeks, black76_price, bsm_price
+from nifty_vol.targets import greek_failures
 
 
 def test_bsm_reference_values():
@@ -39,47 +36,6 @@ def test_expiry_returns_payoff_without_warnings():
             g = black76_greeks(100, K, 0.0, 0.065, 0.2, cp)
             assert np.array_equal(g["delta"], cp * (cp * (100 - K) > 0))
             assert all(np.all(g[k] == 0) for k in ("gamma", "vega", "theta", "rho"))
-
-
-RTOL = {"delta": 1e-5, "gamma": 1e-4, "vega": 1e-5, "theta": 1e-5, "rho": 1e-5}
-
-
-def _fd_greeks(price, S, tau, r, sigma):
-    """Central differences with the bumps of docs/preregistration.md §7."""
-    h, hv, ht = 1e-3 * S * sigma * np.sqrt(tau), 1e-4 * sigma, 1e-4 * tau
-    return h, {
-        "delta": (price(S + h, tau, r, sigma) - price(S - h, tau, r, sigma)) / (2 * h),
-        "gamma": (price(S + h, tau, r, sigma) - 2 * price(S, tau, r, sigma) + price(S - h, tau, r, sigma)) / h**2,
-        "vega": (price(S, tau, r, sigma + hv) - price(S, tau, r, sigma - hv)) / (2 * hv),
-        "theta": -(price(S, tau + ht, r, sigma) - price(S, tau - ht, r, sigma)) / (2 * ht),
-        "rho": (price(S, tau, r + 1e-5, sigma) - price(S, tau, r - 1e-5, sigma)) / 2e-5,
-    }
-
-
-GRID = list(itertools.product([0.7, 0.85, 1, 1.15, 1.3], [0.05, 0.2, 0.5, 1.0], [1 / 252, 1 / 52, 0.25, 1], [1, -1]))
-
-
-def greek_failures():
-    """All (model, point, greek) that miss the pre-registered tolerance; used by tests and make_results."""
-    fails, n, r = [], 0, 0.065
-    cases = [("bsm", q) for q in (0.0, 0.02)] + [("black76", None)]
-    for model, q in cases:
-        for m, s, t, cp in GRID:
-            n += 1
-            K = 100.0 * m
-            if model == "bsm":
-                price = lambda S_, t_, r_, s_: float(bsm_price(S_, K, t_, r_, q, s_, cp))  # noqa: E731
-                A = bsm_greeks(100.0, K, t, r, q, s, cp)
-            else:
-                price = lambda S_, t_, r_, s_: float(black76_price(S_, K, t_, r_, s_, cp))  # noqa: E731
-                A = black76_greeks(100.0, K, t, r, s, cp)
-            h, fd = _fd_greeks(price, 100.0, t, r, s)
-            V = abs(price(100.0, t, r, s))
-            for k, rt in RTOL.items():
-                tol = rt * abs(float(A[k])) + 1e-8 + (10 * EPS * V / h**2 if k == "gamma" else 0.0)
-                if not abs(fd[k] - float(A[k])) <= tol:
-                    fails.append((model, q, m, s, t, cp, k))
-    return fails, n
 
 
 def test_greeks_fd_grid():
