@@ -38,7 +38,8 @@
  "arbitrage": {
   "note": "counts as found, no target; checks run on fitted slices (pre-registration \u00a75)",
   "bound_violations": {
-   "quotes": 0
+   "quotes": 0,
+   "note": "OTM-only quotes above the 0.50 floor can only breach the upper bound (D*F or D*K)"
   },
   "butterfly_monotonicity_raw": {
    "violations": 264,
@@ -72,10 +73,21 @@
    "2026-11-30"
   ],
   "amendment_A1_check": {
-   "jan_2027_expiries_listed": [
+   "jan_2027_slice_expiries": [
     "2027-01-25"
    ],
-   "before_2027_01_26": true
+   "all_before_2027_01_26": true
+  },
+  "amendment_A2_check": {
+   "feb_2027_slice_expiries": [
+    "2027-02-23"
+   ],
+   "listed_2027_holidays_on_or_before_last_feb_expiry": []
+  },
+  "implementation": {
+   "svi_bounds": "rho in [-0.999, 0.999], sigma in [1e-4, 5], m in [k_min - 1, k_max + 1], c = a + b*sigma*sqrt(1-rho^2) >= 0",
+   "svi_starts": "12: rho {-0.7,-0.3,0.3} x m {0, median k} x sigma {0.02, 0.1}; xtol=ftol=gtol 1e-10, max_nfev 500 per start",
+   "weekly_F_ref": "monthly futures whose expiry is nearest the slice expiry (ties to the earlier)"
   }
  }
 }
