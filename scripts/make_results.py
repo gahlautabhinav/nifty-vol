@@ -2,6 +2,7 @@
 
     .venv/Scripts/python scripts/make_results.py pricers [--quick] [--out results]
 
+`hedge` runs the delta-hedging experiment (targets 11-12, amendment A3) into <out>/hedge.json.
 `pricers` evaluates the pre-registered targets 1-7 (docs/preregistration.md §8) and
 writes <out>/pricers.json plus convergence figures. --quick shrinks path and step
 counts for a smoke run (CI and tests); its numbers are not the reported ones.
@@ -249,9 +250,170 @@ def _surface_figures(day, slices, figdir, np, svi_w):
     plt.close(fig)
 
 
+HEDGE_QUICK_FROM = date(2026, 9, 29)  # --quick: last 2 paths only (smoke run, not reported)
+R_FLAG = (0.0, 0.15)  # amendment A3: flag entry parity r outside [0%, 15%]
+ORANGE, AQUA = "#f47230", "#00b894"
+
+
+def _tbill(path):
+    """Amendment A3: entry date -> (y, r continuous) from RBI 91-day T-bill cut-off yields."""
+    import csv
+    import math
+
+    out = {}
+    if not path.exists():
+        return out
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            if row["cutoff_yield_pct"].strip():
+                y = float(row["cutoff_yield_pct"]) / 100
+                out[date.fromisoformat(row["entry_date"])] = (y, 365 / 91 * math.log(1 + y * 91 / 365))
+    return out
+
+
+def hedge(out: Path, quick: bool):
+    import numpy as np
+    import pandas as pd
+
+    from nifty_vol.data import load_bhavcopy, monthly_expiries
+    from nifty_vol.hedge import analyse_path, build_paths, choose_window, hedge_rows, ols
+    from nifty_vol.tradedays import CALENDAR_END, FETCH_WINDOW, missing_days, raw_path, trading_days
+
+    raw = ROOT / "data" / "raw"
+    cal = trading_days(FETCH_WINDOW[0], CALENDAR_END)
+    days = [d for d in cal if (HEDGE_QUICK_FROM if quick else FETCH_WINDOW[0]) <= d <= FETCH_WINDOW[1]]
+    miss = set(missing_days(days, raw))
+    rows = pd.concat([hedge_rows(load_bhavcopy(raw_path(raw, d)), d) for d in days if d not in miss], ignore_index=True)
+    lo = HEDGE_QUICK_FROM if quick else date(2025, 11, 1)
+    monthly = sorted(e for e in monthly_expiries(rows.expiry) if lo <= e <= date(2026, 11, 30))
+    if quick:
+        n_win, why, used = len(monthly) - 1, "quick smoke run", monthly
+    else:
+        if len(monthly) != 13:
+            raise ValueError(f"expected 13 monthly expiries Nov 2025..Nov 2026, found {monthly}")
+        n_win, why, used = choose_window(monthly, cal, set(days) - miss)
+    paths, dropped = build_paths(rows, cal, used) if used else ([], [])
+    del rows
+    tb = _tbill(ROOT / "data" / "rbi_tbill_91d.csv")
+
+    table, daily, ivfail = [], [], []
+    pool = {"model": [], "market": []}
+    for i, p in enumerate(paths, 1):
+        a = analyse_path(p, p["r"])
+        ext = analyse_path(p, tb[p["entry"]][1]) if p["entry"] in tb else None
+        if a["iv_reason"] != "ok":
+            ivfail.append({"path": i, "expiry": str(p["expiry"]), "reason": a["iv_reason"]})
+            continue
+        row = {"path": i, "entry": str(p["entry"]), "expiry": str(p["expiry"]), "n_days": len(p["days"]) - 1,
+               "K": p["K"], "lot": p["lot"], "F0": float(p["F"][0]), "C0": float(p["marks"][0]),
+               "F_T_settle": float(p["F"][-1]), "settle_minus_underlying": p["settle_minus_underlying"],
+               "parity": {"D": p["D"], "r": p["r"], "n_pairs": p["n_pairs"], "F": p["F_parity"],
+                          "r_outside_0_15pct": not R_FLAG[0] <= p["r"] <= R_FLAG[1]},
+               "sigma_real": a["sigma_real"],
+               "parity_rate": {"sigma_imp": a["sigma_imp"], "vrp": a["sigma_imp"] - a["sigma_real"],
+                               "pnl_per_unit": a["pnl_unit"], "pnl_rs_per_lot": a["pnl_rs"]},
+               "flagged_option_days": int(p["flagged"].sum()), "market_iv_flags": a["iv_flags"],
+               "pnl_per_unit_market_marks": a["pnl_unit_market"]}
+        if ext is None:
+            row["tbill_rate"] = "missing: no RBI primary-source yield for this entry date"
+        elif ext["iv_reason"] != "ok":
+            row["tbill_rate"] = f"entry IV solve failed: {ext['iv_reason']}"
+        else:
+            y, r = tb[p["entry"]]
+            row["tbill_rate"] = {"y_cutoff": y, "r_cont": r, "D0": float(np.exp(-r * p["tau"][0])),
+                                 "sigma_imp": ext["sigma_imp"], "vrp": ext["sigma_imp"] - ext["sigma_real"],
+                                 "pnl_per_unit": ext["pnl_unit"], "pnl_rs_per_lot": ext["pnl_rs"]}
+        table.append(row)
+        m, k = a["model"], a["market"]
+        n = len(m)
+        pool["model"].append(pd.DataFrame({"pnl": m.pnl, "x": m.gamma_term, "last3": np.arange(n) >= n - 3}))
+        pool["market"].append(pd.DataFrame({"pnl": k.pnl, "x": k.gamma_term, "v": k.vega_dsigma, "last3": np.arange(n) >= n - 3}))
+        daily.append(pd.DataFrame({"path": i, "date": [str(d) for d in p["days"][:-1]], "F": m.F, "tau": m.tau,
+                                   "mark_model": m.mark, "mark_market": k.mark, "option_flagged": p["flagged"][:-1],
+                                   "delta": m.delta, "gamma": m.gamma, "pnl_model": m.pnl, "cost_6bps": a["model6"].cost,
+                                   "gamma_term": m.gamma_term, "pnl_market": k.pnl, "iv_market": k.iv_mkt,
+                                   "vega_dsigma": k.vega_dsigma}))
+
+    def reg(df, cols):
+        coef, icpt, r2 = ols(df.pnl, df[cols].to_numpy() if len(cols) > 1 else df[cols[0]])
+        return {"coef": np.atleast_1d(coef).tolist(), "intercept": icpt, "r2": r2, "n": len(df)}
+
+    res = {"window": {"paths": n_win, "why": why, "monthly_expiries_used": [str(e) for e in used],
+                      "missing_files": [str(d) for d in sorted(miss)]},
+           "dropped_paths": dropped, "entry_iv_failed": ivfail, "paths": table}
+    if table:
+        mod = pd.concat(pool["model"], ignore_index=True)
+        mkt = pd.concat(pool["market"], ignore_index=True)
+        ex = reg(mod[~mod.last3], ["x"])
+        ok = 0.85 <= ex["coef"][0] <= 1.15 and ex["r2"] >= 0.85
+        res["target_11"] = {"value": {"slope": ex["coef"][0], "intercept": ex["intercept"], "r2": ex["r2"], "n": ex["n"]},
+                            "target": "view without the last 3 trading days of each path: slope in [0.85, 1.15] and R^2 >= 0.85",
+                            "pass": bool(ok)}
+        a_ = reg(mod, ["x"])
+        res["all_days_view"] = {"slope": a_["coef"][0], "intercept": a_["intercept"], "r2": a_["r2"], "n": a_["n"], "target": None}
+
+        def vrp(key):
+            v = [t[key]["vrp"] for t in table if isinstance(t.get(key), dict)]
+            return {"n": len(v), "mean_vrp": float(np.mean(v)) if v else None, "paths_sigma_imp_gt_real": int(sum(x > 0 for x in v))}
+
+        res["target_12"] = {
+            "vrp": {"parity_rate": vrp("parity_rate"), "tbill_rate": vrp("tbill_rate")},
+            "market_marked": {
+                "all_days": {"gamma_only_r2": reg(mkt, ["x"])["r2"], "gamma_plus_vega_r2": reg(mkt, ["x", "v"])["r2"], "n": len(mkt)},
+                "ex_last3": {"gamma_only_r2": reg(mkt[~mkt.last3], ["x"])["r2"],
+                             "gamma_plus_vega_r2": reg(mkt[~mkt.last3], ["x", "v"])["r2"], "n": int((~mkt.last3).sum())},
+                "flagged_option_days": sum(t["flagged_option_days"] for t in table),
+                "market_iv_failures": {k: sum(t["market_iv_flags"].get(k, 0) for t in table)
+                                       for k in sorted({k for t in table for k in t["market_iv_flags"]})},
+            },
+            "target": None,
+        }
+    res["_meta"] = {"quick": quick, "pnl_units": "per unit = index points per 1 unit of the index; Rs per lot = per unit x entry-day lot",
+                    "market_iv_rule": "solved on the day's futures close with D_t = exp(-r tau_t); no solution -> previous day's IV carried, flagged; "
+                                      "no IV at expiry (tau = 0), so the last day's d-sigma is 0",
+                    "vega_in_market_view": "Black-76 vega at day t's market IV",
+                    "rates": "primary: entry parity r = -ln D / tau_0; sensitivity (amendment A3): RBI 91-day T-bill, r = (365/91) ln(1 + y 91/365)"}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "hedge.json").write_text(json.dumps(res, indent=1, default=float))
+    if daily:
+        pd.concat(daily, ignore_index=True).to_csv(out / "hedge_paths.csv", index=False, float_format="%.8g")
+        _hedge_figures(pd.concat(pool["model"], ignore_index=True), table, res, out / "figures", np)
+    return res
+
+
+def _hedge_figures(mod, table, res, figdir, np):
+    figdir.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=130)
+    for sel, c, lab in ((~mod.last3, BLUE, "regressed (all but the last 3 days)"), (mod.last3, ORANGE, "last 3 days of each path")):
+        ax.scatter(mod.x[sel], mod.pnl[sel], s=18, color=c, edgecolor="white", linewidth=0.5, label=lab, zorder=3)
+    lim = [min(mod.x.min(), mod.pnl.min()), max(mod.x.max(), mod.pnl.max())]
+    ax.plot(lim, lim, color=INK2, lw=1, ls="--", label="y = x")
+    t = res["target_11"]["value"]
+    ax.legend(frameon=False, fontsize=8, labelcolor=INK)
+    _style(ax, f"Daily hedged P&L vs gamma term, model marks (slope {t['slope']:.3f}, R² {t['r2']:.3f})",
+           "½ Γ F² ((ΔF/F)² − σ²dt), index points", "hedged P&L, index points")
+    fig.tight_layout()
+    fig.savefig(figdir / "hedge_regression.png")
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.2), dpi=130)
+    x = np.arange(len(table))
+    ax.plot(x, [t["sigma_real"] * 100 for t in table], "o", ms=8, color=AQUA, label="realised vol", zorder=3)
+    ax.plot(x, [t["parity_rate"]["sigma_imp"] * 100 for t in table], "o", ms=8, color=BLUE, label="entry IV, parity rate", zorder=3)
+    tb = [(i, t["tbill_rate"]["sigma_imp"] * 100) for i, t in enumerate(table) if isinstance(t["tbill_rate"], dict)]
+    if tb:
+        ax.plot(*zip(*tb), "o", ms=8, mfc="none", mew=2, color=ORANGE, label="entry IV, T-bill rate (A3)", zorder=4)
+    ax.set_xticks(x, [t["expiry"][:7] for t in table], rotation=45)
+    ax.legend(frameon=False, fontsize=8, labelcolor=INK)
+    _style(ax, "Entry implied vol vs realised vol, by monthly expiry", "expiry month", "vol (%)")
+    fig.tight_layout()
+    fig.savefig(figdir / "vrp.png")
+    plt.close(fig)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("part", choices=["pricers", "seed-robustness", "surface"])
+    p.add_argument("part", choices=["pricers", "seed-robustness", "surface", "hedge"])
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
@@ -261,6 +423,12 @@ def main(argv=None):
     if a.part == "seed-robustness":
         for k, v in seed_robustness(a.out, a.quick).items():
             print(f"{k:22s} {v['passes']}/{v['seed_sets']} pass  min={v['min']:.4g} median={v['median']:.4g} max={v['max']:.4g}")
+        print(f"done in {time.time() - t0:.0f}s")
+        return
+    if a.part == "hedge":
+        res = hedge(a.out, a.quick)
+        print(json.dumps({k: res.get(k) for k in ("window", "dropped_paths", "entry_iv_failed", "target_11", "all_days_view", "target_12")},
+                         indent=1, default=float))
         print(f"done in {time.time() - t0:.0f}s")
         return
     if a.part == "surface":
