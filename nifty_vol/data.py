@@ -78,7 +78,15 @@ def monthly_expiries(expiries) -> set[date]:
 def surface_slices(expiries, trade: date, days: list[date]) -> list[date]:
     """Pre-registration §2.1: nearest 4 expiries with tau >= 3/252, plus the next 2
     monthly expiries (tau >= 3/252) not already included. `expiries` = all listed that day."""
-    eligible = sorted(e for e in set(expiries) if e > trade and tau_trading(trade, e, days) >= 3 / 252 - 1e-12)
-    nearest = eligible[:4]
-    monthly = [e for e in eligible if e in monthly_expiries(expiries) and e not in nearest][:2]
+    monthly_set = monthly_expiries(expiries)
+    nearest, monthly = [], []
+    for e in sorted(e for e in set(expiries) if e > trade):  # tau only as far as needed
+        if len(nearest) == 4 and len(monthly) == 2:
+            break
+        if tau_trading(trade, e, days) < 3 / 252 - 1e-12:
+            continue
+        if len(nearest) < 4:
+            nearest.append(e)
+        elif e in monthly_set:
+            monthly.append(e)
     return nearest + monthly

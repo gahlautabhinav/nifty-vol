@@ -15,7 +15,7 @@ RAW_NAME = "BhavCopy_NSE_FO_0_0_0_{:%Y%m%d}_F_0000.csv.zip"
 # expiry day, read from the data; fetching from 2025-11-17 covers it with margin.
 SURFACE_WINDOW = (date(2026, 11, 2), date(2026, 11, 30))
 FETCH_WINDOW = (date(2025, 11, 17), date(2026, 11, 30))
-CALENDAR_END = date(2027, 1, 31)  # amendment A1
+CALENDAR_END = date(2027, 2, 28)  # amendments A1, A2
 
 
 def holidays(holidays_csv: Path = HOLIDAYS_CSV) -> set[date]:

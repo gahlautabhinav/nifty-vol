@@ -55,3 +55,9 @@ def test_surface_slices_skips_short_tau_and_adds_monthlies():
     # trade 2 Nov: 4 Nov has tau 2/252 < 3/252, so the nearest 4 start at 11 Nov
     s = surface_slices(EXP[:-1], date(2026, 11, 2), days)
     assert s == [date(2026, 11, 11), date(2026, 11, 18), date(2026, 11, 24), date(2026, 12, 1), date(2026, 12, 29), date(2027, 1, 25)]
+
+
+def test_surface_slices_ignores_far_expiries_beyond_calendar():
+    days = trading_days(date(2026, 11, 2), date(2027, 1, 31))
+    exp = EXP[:-1] + [date(2027, 3, 30), date(2027, 6, 29)]  # far quarterlies beyond the calendar
+    assert surface_slices(exp, date(2026, 11, 2), days)[-1] == date(2027, 1, 25)
