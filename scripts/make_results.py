@@ -202,10 +202,8 @@ def _surface_figures(day, slices, figdir, np, svi_w):
     fig, ax = plt.subplots(figsize=(7.5, 4.6), dpi=130)
     for s, c in zip(fit, shades):
         k = np.linspace(*s["k_range"], 201)
-        ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=c, lw=2)
-        ax.annotate(f"{s['expiry']}  ({round(s['tau'] * 252)}d)", (k[-1], np.sqrt(svi_w(k[-1], *s["svi"]) / s["tau"]) * 100),
-                    xytext=(4, 0), textcoords="offset points", va="center", color=INK2, fontsize=8)
-    ax.margins(x=0.25)
+        ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=c, lw=2, label=f"{s['expiry']} ({round(s['tau'] * 252)}d)")
+    ax.legend(title="expiry (trading days)", frameon=False, fontsize=8, title_fontsize=8, labelcolor=INK)
     _style(ax, f"NIFTY SVI implied vol by expiry, {day['slices'][0]['date']} close", "log-moneyness k = ln(K/F)", "implied vol (%)")
     fig.tight_layout()
     fig.savefig(figdir / "surface.png")
@@ -219,7 +217,7 @@ def _surface_figures(day, slices, figdir, np, svi_w):
         k = np.linspace(*s["k_range"], 201)
         ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=BLUE, lw=2)
         ax.scatter(q.k, q.iv.astype(float) * 100, s=14, color=INK, zorder=3)
-        _style(ax, f"{s['expiry']}: {s['n_quotes']} quotes, RMSE {s['rmse_iv'] * 100:.2f} vp", "k", "IV (%)")
+        _style(ax, f"{s['expiry']}  n={s['n_quotes']}  RMSE {s['rmse_iv'] * 100:.2f} vp", "k", "IV (%)")
     for ax in list(axes.flat)[n:]:
         ax.axis("off")
     fig.suptitle("Filtered quotes (dots) and SVI fit (line)", x=0.01, ha="left", color=INK, fontsize=11)
