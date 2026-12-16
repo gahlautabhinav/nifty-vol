@@ -62,6 +62,8 @@ def test_columns_identity_and_lot_scaling():
     h1 = hedge_path(F, _tau(15), K=24000.0, sigma=0.12, r=0.06, lot=1, cost_bps=6)
     h75 = hedge_path(F, _tau(15), K=24000.0, sigma=0.12, r=0.06, lot=75, cost_bps=6)
     assert np.allclose(h1.pnl, h1.option_pnl + h1.hedge_pnl + h1.financing - h1.cost)
+    assert np.allclose(h1.financing, -0.06 * h1.mark * (1 / 252))  # premium financing -r*C_t*dt
+    assert np.allclose(h1.hedge_pnl, -h1.delta * np.diff(F))
     assert np.allclose(h75.pnl, 75 * h1.pnl)
     assert np.allclose(h75.gamma_term, 75 * h1.gamma_term)
 
