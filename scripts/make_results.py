@@ -20,6 +20,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nifty_vol import targets  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[1]
+
 # Seeds: fixed here, once, before the first run that reports them (pre-registration §7).
 SEED_SE_SLOPE = 20261216
 SEED_3SE_GRID = 1101
@@ -145,9 +147,102 @@ def seed_robustness(out: Path, quick: bool):
     return table
 
 
+FIG_DAY = "2026-11-30"  # smile figures: last trading day of the surface window, fixed before any surface run
+
+
+def surface(out: Path, quick: bool):
+    import csv
+
+    import numpy as np
+
+    from nifty_vol.data import load_bhavcopy
+    from nifty_vol.surface import run_day, summarise
+    from nifty_vol.svi import svi_w
+    from nifty_vol.tradedays import CALENDAR_END, SURFACE_WINDOW, missing_days, raw_path, trading_days
+
+    raw = ROOT / "data" / "raw"
+    cal = trading_days(SURFACE_WINDOW[0], CALENDAR_END)
+    days = trading_days(*SURFACE_WINDOW)[: 2 if quick else None]
+    miss = missing_days(days, raw)
+    outs, fig_day, expiries_seen = [], None, set()
+    for d in days:
+        if d in miss:
+            continue
+        df = load_bhavcopy(raw_path(raw, d))
+        expiries_seen |= set(df.expiry)
+        o = run_day(df, d, cal)
+        if d.isoformat() == FIG_DAY or (quick and d == days[-1]):
+            fig_day = o
+        o["quotes"] = None  # ponytail: keep quotes for the figure day only (low RAM)
+        outs.append(o)
+        print(d, "fitted", len(o["slices"]), "dropped", len(o["dropped"]))
+    res = summarise(outs, miss)
+    jan = sorted(e for e in expiries_seen if e.year == 2027 and e.month == 1)
+    res["_meta"] = {"quick": quick, "fig_day": FIG_DAY, "window": [str(x) for x in SURFACE_WINDOW],
+                    "amendment_A1_check": {"jan_2027_expiries_listed": [str(e) for e in jan],
+                                           "before_2027_01_26": all(e < CALENDAR_END.replace(day=26) for e in jan)}}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "surface.json").write_text(json.dumps(res, indent=1, default=float))
+    slices = [s for o in outs for s in o["slices"]]
+    with open(out / "svi_params.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["date", "expiry", "tau", "monthly", "F", "D", "r", "n_pairs", "n_quotes", "a", "b", "rho", "m", "sigma", "rmse_vol_points"])
+        for s in slices:
+            w.writerow([s["date"], s["expiry"], f"{s['tau']:.6f}", s["monthly"], f"{s['F']:.4f}", f"{s['D']:.8f}", f"{s['r']:.6f}",
+                        s["n_pairs"], s["n_quotes"], *(f"{x:.8g}" for x in s["svi"]), f"{s['rmse_iv'] * 100:.4f}"])
+    _surface_figures(fig_day, slices, out / "figures", np, svi_w)
+    return res
+
+
+def _surface_figures(day, slices, figdir, np, svi_w):
+    figdir.mkdir(parents=True, exist_ok=True)
+    fit = day["slices"]
+    shades = plt.cm.Blues(np.linspace(0.45, 0.95, len(fit)))
+    fig, ax = plt.subplots(figsize=(7.5, 4.6), dpi=130)
+    for s, c in zip(fit, shades):
+        k = np.linspace(*s["k_range"], 201)
+        ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=c, lw=2)
+        ax.annotate(f"{s['expiry']}  ({round(s['tau'] * 252)}d)", (k[-1], np.sqrt(svi_w(k[-1], *s["svi"]) / s["tau"]) * 100),
+                    xytext=(4, 0), textcoords="offset points", va="center", color=INK2, fontsize=8)
+    ax.margins(x=0.25)
+    _style(ax, f"NIFTY SVI implied vol by expiry, {day['slices'][0]['date']} close", "log-moneyness k = ln(K/F)", "implied vol (%)")
+    fig.tight_layout()
+    fig.savefig(figdir / "surface.png")
+    plt.close(fig)
+
+    n = len(fit)
+    cols = 3
+    fig, axes = plt.subplots((n + cols - 1) // cols, cols, figsize=(10, 3.0 * ((n + cols - 1) // cols)), dpi=130, squeeze=False)
+    for ax, s in zip(axes.flat, fit):
+        q = day["quotes"][__import__("datetime").date.fromisoformat(s["expiry"])]
+        k = np.linspace(*s["k_range"], 201)
+        ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=BLUE, lw=2)
+        ax.scatter(q.k, q.iv.astype(float) * 100, s=14, color=INK, zorder=3)
+        _style(ax, f"{s['expiry']}: {s['n_quotes']} quotes, RMSE {s['rmse_iv'] * 100:.2f} vp", "k", "IV (%)")
+    for ax in list(axes.flat)[n:]:
+        ax.axis("off")
+    fig.suptitle("Filtered quotes (dots) and SVI fit (line)", x=0.01, ha="left", color=INK, fontsize=11)
+    fig.tight_layout()
+    fig.savefig(figdir / "smiles_sample.png")
+    plt.close(fig)
+
+    mon = [s for s in slices if s["monthly"]]
+    fig, ax = plt.subplots(figsize=(7.5, 4), dpi=130)
+    dates = [np.datetime64(s["date"]) for s in mon]
+    gaps = [s["fwd_minus_fut_bps"] for s in mon]
+    ax.scatter(dates, gaps, s=30, color=BLUE, zorder=3)
+    ax.axhline(0, color=INK2, lw=1, ls="--")
+    med = float(np.median(np.abs(gaps)))
+    _style(ax, f"Parity forward minus futures close, monthly slices (median |gap| {med:.1f} bps)", "trade date", "bps")
+    fig.autofmt_xdate()
+    fig.tight_layout()
+    fig.savefig(figdir / "forward_vs_futures.png")
+    plt.close(fig)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("part", choices=["pricers", "seed-robustness"])
+    p.add_argument("part", choices=["pricers", "seed-robustness", "surface"])
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
@@ -157,6 +252,14 @@ def main(argv=None):
     if a.part == "seed-robustness":
         for k, v in seed_robustness(a.out, a.quick).items():
             print(f"{k:22s} {v['passes']}/{v['seed_sets']} pass  min={v['min']:.4g} median={v['median']:.4g} max={v['max']:.4g}")
+        print(f"done in {time.time() - t0:.0f}s")
+        return
+    if a.part == "surface":
+        res = surface(a.out, a.quick)
+        for k in ("parity_forward", "svi_rmse"):
+            print(f"{k:22s} {'PASS' if res[k]['pass'] else 'MISS'}  value={res[k]['value']}")
+        print(json.dumps({"counts": {k: v for k, v in res["counts"].items() if k != "dropped"}, "arbitrage": res["arbitrage"],
+                          "implied_rate": res["implied_rate"], "A1": res["_meta"]["amendment_A1_check"]}, indent=1, default=float))
         print(f"done in {time.time() - t0:.0f}s")
         return
     res = pricers(a.out, a.quick)
