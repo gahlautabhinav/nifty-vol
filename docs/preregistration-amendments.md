@@ -40,3 +40,20 @@ Each amendment is dated and committed separately from the tagged pre-registratio
 **When.** After the P2 surface results; before any P3 hedge code was written or run. No hedge number existed. The view was added on the project coordinator's review of P2.
 
 **Effect on targets.** None. Target 11 and its band are unchanged. Target 12 gains a second, labelled column. The primary result stays the parity-D run.
+
+## A4 — 2026-12-16: T-bill auction with no cut-off
+
+**What changed.** One rule is added to the A3 rate selection: "If the auction A3 selects has no cut-off (all bids rejected), use the most recent earlier 91-day auction with a cut-off, from its RBI press release." Nothing else in A3 or §6 changes.
+
+**Why.** The rule as written gave no value for two of the twelve entry dates. For both, the auction A3 selects is one in which RBI rejected every bid: its cut-off release prints "NA" for the cut-off price and implicit yield and "NIL" for the amount accepted, in all three tenors, and the full-result release shows "-" for the cut-off.
+
+| Entry date | Auction A3 selects (no cut-off) | Auction used under A4 | 91-day cut-off used |
+|---|---|---|---|
+| 2026-03-30 | 2026-03-25: [prid 62439](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62439) (cut-off), [prid 62440](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62440) (full result) | 2026-03-18: [prid 62401](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62401) | 98.6891 (YTM 5.3278%) |
+| 2026-10-27 | 2026-10-21: [prid 63837](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63837) (cut-off), [prid 63838](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63838) (full result) | 2026-10-14: [prid 63803](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63803) | 98.5920 (YTM 5.7281%) |
+
+Both values come from RBI's own press releases, so A3's "no other source is substituted" still holds. The intent of A3 is the T-bill rate in force at entry; an auction with every bid rejected does not set one.
+
+**When.** Before any T-bill-rate hedge result existed, and before the full hedge run. One earlier smoke run (`make_results.py hedge --quick`, the last two paths, output discarded) had computed the path entering 2026-10-27 at the parity rate only; no T-bill-rate number was computed for any path.
+
+**Effect on targets.** None. The two affected rows of the A3 per-path table are marked "fallback: auction rejected" with the auction date used. All twelve RBI values, with URLs, are in `data/rbi_tbill_91d.csv`; `tests/test_rbi_tbill.py` recomputes each yield from its cut-off price.

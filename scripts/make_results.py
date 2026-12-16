@@ -256,7 +256,7 @@ ORANGE, AQUA = "#f47230", "#00b894"
 
 
 def _tbill(path):
-    """Amendment A3: entry date -> (y, r continuous) from RBI 91-day T-bill cut-off yields."""
+    """Amendments A3/A4: entry date -> RBI 91-day T-bill cut-off y, continuous r, auction used."""
     import csv
     import math
 
@@ -267,7 +267,9 @@ def _tbill(path):
         for row in csv.DictReader(f):
             if row["cutoff_yield_pct"].strip():
                 y = float(row["cutoff_yield_pct"]) / 100
-                out[date.fromisoformat(row["entry_date"])] = (y, 365 / 91 * math.log(1 + y * 91 / 365))
+                out[date.fromisoformat(row["entry_date"])] = {
+                    "y": y, "r": 365 / 91 * math.log(1 + y * 91 / 365), "auction_date": row["auction_date"], "url": row["url"],
+                    "selection": "fallback: auction rejected (amendment A4)" if row["note"].startswith("fallback: auction rejected") else "A3"}
     return out
 
 
@@ -300,7 +302,7 @@ def hedge(out: Path, quick: bool):
     pool = {"model": [], "market": []}
     for i, p in enumerate(paths, 1):
         a = analyse_path(p, p["r"])
-        ext = analyse_path(p, tb[p["entry"]][1]) if p["entry"] in tb else None
+        ext = analyse_path(p, tb[p["entry"]]["r"]) if p["entry"] in tb else None
         if a["iv_reason"] != "ok":
             ivfail.append({"path": i, "expiry": str(p["expiry"]), "reason": a["iv_reason"]})
             continue
@@ -319,8 +321,10 @@ def hedge(out: Path, quick: bool):
         elif ext["iv_reason"] != "ok":
             row["tbill_rate"] = f"entry IV solve failed: {ext['iv_reason']}"
         else:
-            y, r = tb[p["entry"]]
-            row["tbill_rate"] = {"y_cutoff": y, "r_cont": r, "D0": float(np.exp(-r * p["tau"][0])),
+            t = tb[p["entry"]]
+            y, r = t["y"], t["r"]
+            row["tbill_rate"] = {"y_cutoff": y, "r_cont": r, "auction_date": t["auction_date"], "selection": t["selection"],
+                                 "url": t["url"], "D0": float(np.exp(-r * p["tau"][0])),
                                  "sigma_imp": ext["sigma_imp"], "vrp": ext["sigma_imp"] - ext["sigma_real"],
                                  "pnl_per_unit": ext["pnl_unit"], "pnl_rs_per_lot": ext["pnl_rs"]}
         table.append(row)
@@ -372,7 +376,8 @@ def hedge(out: Path, quick: bool):
                     "market_iv_rule": "solved on the day's futures close with D_t = exp(-r tau_t); no solution -> previous day's IV carried, flagged; "
                                       "no IV at expiry (tau = 0), so the last day's d-sigma is 0",
                     "vega_in_market_view": "Black-76 vega at day t's market IV",
-                    "rates": "primary: entry parity r = -ln D / tau_0; sensitivity (amendment A3): RBI 91-day T-bill, r = (365/91) ln(1 + y 91/365)"}
+                    "rates": "primary: entry parity r = -ln D / tau_0; sensitivity (amendment A3): RBI 91-day T-bill, r = (365/91) ln(1 + y 91/365); "
+                             "amendment A4: if the selected auction has no cut-off (all bids rejected), the most recent earlier 91-day auction with one"}
     out.mkdir(parents=True, exist_ok=True)
     (out / "hedge.json").write_text(json.dumps(res, indent=1, default=float))
     if daily:

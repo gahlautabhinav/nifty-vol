@@ -43,7 +43,8 @@ def test_tbill_conversion(tmp_path):
                  "2026-02-24,,,,,,missing: page unreachable\n")
     tb = mr._tbill(f)
     assert list(tb) == [date(2026, 1, 27)]  # a missing row stays missing
-    y, r = tb[date(2026, 1, 27)]
+    y, r = tb[date(2026, 1, 27)]["y"], tb[date(2026, 1, 27)]["r"]
+    assert tb[date(2026, 1, 27)]["selection"] == "A3"
     assert y == pytest.approx(0.056) and r == pytest.approx(365 / 91 * math.log(1 + 0.056 * 91 / 365))
     assert r < y  # continuous rate below the simple yield
 

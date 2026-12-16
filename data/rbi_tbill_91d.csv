@@ -1,0 +1,13 @@
+entry_date,auction_date,announced_date,cutoff_price,cutoff_yield_pct,url,note
+2025-11-25,2025-11-19,2025-11-19,98.6758,5.3826,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=61644,
+2025-12-30,2025-12-24,2025-12-24,98.7061,5.2579,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=61881,
+2026-01-27,2026-01-21,2026-01-21,98.6500,5.4889,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62074,
+2026-02-24,2026-02-18,2026-02-18,98.6916,5.3176,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62251,
+2026-03-30,2026-03-18,2026-03-18,98.6891,5.3278,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62401,"fallback: auction rejected (2026-03-25 auction: no cut-off, all bids rejected; prid=62439 cut-off release, prid=62440 full result); amendment A4"
+2026-04-28,2026-04-22,2026-04-22,98.7165,5.2150,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62596,
+2026-05-26,2026-05-20,2026-05-20,98.6416,5.5236,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62772,
+2026-06-30,2026-06-24,2026-06-24,98.7086,5.2476,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63004,
+2026-07-28,2026-07-22,2026-07-22,98.6827,5.3542,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63210,
+2026-08-25,2026-08-19,2026-08-19,98.7055,5.2603,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63401,
+2026-09-29,2026-09-23,2026-09-23,98.6740,5.3900,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63649,
+2026-10-27,2026-10-14,2026-10-14,98.5920,5.7281,https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63803,"fallback: auction rejected (2026-10-21 auction: no cut-off, all bids rejected; prid=63837 cut-off release, prid=63838 full result); amendment A4"
