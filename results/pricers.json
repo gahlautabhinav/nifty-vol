@@ -1,0 +1,125 @@
+{
+ "crr_european": {
+  "value": 1.941972210595111e-05,
+  "target": "max |CRR(N=2000) - BSM| / S <= 1e-4 over 54 points",
+  "pass": true,
+  "points": 54,
+  "atm_convergence": {
+   "N": [
+    250,
+    500,
+    1000,
+    2000,
+    4000
+   ],
+   "abs_error": [
+    0.008080075587415081,
+    0.004041052913025922,
+    0.002020779292744024,
+    0.0010104527285328402,
+    0.0005052421213012082
+   ],
+   "loglog_slope_no_target": -0.9998373340658308
+  }
+ },
+ "crr_american": {
+  "value": {
+   "put_violations": 0,
+   "max_call_gap_over_S": 0.0
+  },
+  "target": "American put >= European put and >= intrinsic; (American - European call)/S <= 1e-10",
+  "pass": true
+ },
+ "mc_se_slope": {
+  "value": -0.5051011901149262,
+  "target": "OLS slope of log SE on log n in [-0.55, -0.45]",
+  "pass": true,
+  "n": [
+   1000,
+   10000,
+   100000,
+   1000000
+  ],
+  "se": [
+   0.49645840060550434,
+   0.1538083813892925,
+   0.04822857045327471,
+   0.015139240947064299
+  ]
+ },
+ "mc_within_3se_share": {
+  "value": 49.0,
+  "target": "at least 48 of 50 points within 3 SE",
+  "pass": true,
+  "points": 50
+ },
+ "vr_antithetic": {
+  "value": 2.2039333543284534,
+  "target": "SE^2 plain / SE^2 antithetic >= 1.5",
+  "pass": true,
+  "plain": {
+   "price": 11.276916474328708,
+   "se": 0.0339502719176899,
+   "n_paths": 200000
+  },
+  "antithetic": {
+   "price": 11.252833778916928,
+   "se": 0.022868834325974308,
+   "n_paths": 200000
+  }
+ },
+ "vr_asian_control": {
+  "value": 2734.521017628204,
+  "target": "SE^2 plain / SE^2 control variate >= 20",
+  "pass": true,
+  "plain": {
+   "price": 4.072050263521734,
+   "se": 0.012419791616667418,
+   "n_paths": 200000
+  },
+  "control": {
+   "price": 4.069164764022806,
+   "se": 0.00023750550279613247,
+   "n_paths": 200000
+  }
+ },
+ "barrier_bgk": {
+  "value": 0.04355902236706655,
+  "target": "|MC - ref| <= 3 SE + 0.005 ref",
+  "pass": true,
+  "tolerance": 0.10183656595216471,
+  "mc": {
+   "price": 6.865917104520554,
+   "se": 0.022429728439242205,
+   "n_paths": 200000
+  },
+  "ref": 6.90947612688762,
+  "continuous_closed_form": 6.803137856721041
+ },
+ "greeks": {
+  "value": 0,
+  "target": "0 failures over 480 points x 5 Greeks",
+  "pass": true,
+  "points": 480,
+  "failures": []
+ },
+ "iv_roundtrip": {
+  "value": 1.362021606610142e-12,
+  "target": "max |sigma_hat - sigma| <= 1e-6 (vega >= 1e-4 F); out-of-bounds prices -> NaN + reason",
+  "pass": true,
+  "points": 2038,
+  "unsolved": 0,
+  "out_of_bounds_cases_ok": true
+ },
+ "_meta": {
+  "quick": false,
+  "seeds": {
+   "SEED_SE_SLOPE": 20261216,
+   "SEED_3SE_GRID": 1101,
+   "SEED_3SE_MC": 2202,
+   "SEED_VR_ANTITHETIC": 3303,
+   "SEED_VR_ASIAN": 4404,
+   "SEED_BARRIER": 5505
+  }
+ }
+}
