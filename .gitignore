@@ -1,0 +1,18 @@
+# internal, never commit
+CLAUDE.md
+CLAUDE.local.md
+HANDOFF.md
+docs/PLAN.md
+docs/superpowers/
+.claude/
+
+# NSE data (redistribution restricted): fetch script + checksums only
+data/raw/
+data/interim/
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
