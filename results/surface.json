@@ -1,0 +1,81 @@
+{
+ "counts": {
+  "days_with_file": 19,
+  "days_missing": [],
+  "slices_fitted": 114,
+  "slices_dropped": 0,
+  "dropped": [],
+  "quotes_kept": 11362,
+  "quotes_rejected_by_reason": {
+   "illiquid": 8533,
+   "itm_side": 8437,
+   "moneyness": 1558
+  }
+ },
+ "parity_forward": {
+  "value": 3.842360995702705,
+  "target": "median |F_parity - F_futures| / F_futures <= 10 bps, monthly slices",
+  "pass": true,
+  "n_monthly_slices": 52,
+  "max_abs_bps": 16.270848414167357
+ },
+ "implied_rate": {
+  "min": -3.225140585477006,
+  "median": 0.15715358198543938,
+  "max": 3.380702717083533,
+  "n_slices": 114
+ },
+ "svi_rmse": {
+  "value": {
+   "median_vol_points": 0.28331738595885314,
+   "p90_vol_points": 0.422046848632775
+  },
+  "target": "median <= 0.5 and 90th percentile <= 1.5 vol points (fitted slices)",
+  "pass": true,
+  "n_fitted": 114,
+  "max_vol_points": 1.588078613565247
+ },
+ "arbitrage": {
+  "note": "counts as found, no target; checks run on fitted slices (pre-registration \u00a75)",
+  "bound_violations": {
+   "quotes": 0
+  },
+  "butterfly_monotonicity_raw": {
+   "violations": 264,
+   "slices_with_any": 87
+  },
+  "butterfly_convexity_raw": {
+   "violations": 4145,
+   "slices_with_any": 114
+  },
+  "butterfly_svi": {
+   "grid_points": 31,
+   "slices_with_any": 2,
+   "grid_per_slice": 201
+  },
+  "calendar_raw": {
+   "grid_points": 280,
+   "pairs_with_any": 9,
+   "pairs": 95
+  },
+  "calendar_svi": {
+   "grid_points": 224,
+   "pairs_with_any": 4,
+   "pairs": 95
+  }
+ },
+ "_meta": {
+  "quick": false,
+  "fig_day": "2026-11-30",
+  "window": [
+   "2026-11-02",
+   "2026-11-30"
+  ],
+  "amendment_A1_check": {
+   "jan_2027_expiries_listed": [
+    "2027-01-25"
+   ],
+   "before_2027_01_26": true
+  }
+ }
+}
