@@ -2,6 +2,8 @@
 
     .venv/Scripts/python scripts/make_results.py pricers [--quick] [--out results]
 
+`readme` writes every README number from results/ (between <!-- results:NAME --> markers).
+`rate-check` re-fits the parity rate under robustness variants into <out>/parity_rate_check.json.
 `hedge` runs the delta-hedging experiment (targets 11-12, amendment A3) into <out>/hedge.json.
 `pricers` evaluates the pre-registered targets 1-7 (docs/preregistration.md §8) and
 writes <out>/pricers.json plus convergence figures. --quick shrinks path and step
@@ -462,7 +464,7 @@ def rate_check(out: Path, quick: bool):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("part", choices=["pricers", "seed-robustness", "surface", "hedge", "rate-check"])
+    p.add_argument("part", choices=["pricers", "seed-robustness", "surface", "hedge", "rate-check", "readme"])
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
@@ -473,6 +475,11 @@ def main(argv=None):
         for k, v in seed_robustness(a.out, a.quick).items():
             print(f"{k:22s} {v['passes']}/{v['seed_sets']} pass  min={v['min']:.4g} median={v['median']:.4g} max={v['max']:.4g}")
         print(f"done in {time.time() - t0:.0f}s")
+        return
+    if a.part == "readme":
+        import readme
+
+        print("README.md updated" if readme.write() else "README.md already up to date")
         return
     if a.part == "rate-check":
         print(json.dumps(rate_check(a.out, a.quick), indent=1))

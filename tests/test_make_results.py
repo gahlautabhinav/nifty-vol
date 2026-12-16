@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 KEYS = ["crr_european", "crr_american", "mc_se_slope", "mc_within_3se_share", "vr_antithetic", "vr_asian_control",
         "barrier_bgk", "greeks", "iv_roundtrip"]
 
@@ -52,11 +54,9 @@ def test_tbill_conversion(tmp_path):
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 
 
+@pytest.mark.nse_data
+@pytest.mark.skipif(not any(RAW.glob("*.zip")), reason="needs the NSE bhavcopy files, which are not committed")
 def test_hedge_quick(tmp_path):
-    import pytest
-
-    if not any(RAW.glob("*.zip")):
-        pytest.skip("needs the NSE bhavcopy files, which are not committed")
     script = Path(__file__).resolve().parents[1] / "scripts" / "make_results.py"
     subprocess.run([sys.executable, str(script), "hedge", "--quick", "--out", str(tmp_path)], check=True)
     res = json.loads((tmp_path / "hedge.json").read_text())
@@ -68,3 +68,18 @@ def test_hedge_quick(tmp_path):
     assert not {"F0", "C0", "F_T_settle"} & set(res["paths"][0])
     for f in ("hedge_regression", "vrp"):
         assert (tmp_path / "figures" / f"{f}.png").stat().st_size > 0
+
+
+def test_readme_render_is_idempotent_and_complete():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import readme
+
+    root = Path(__file__).resolve().parents[1]
+    b = readme.blocks(readme.load(root), {"total": 1, "nse_data": 1})
+    text = (root / "README.md").read_text(encoding="utf-8")
+    once = readme.render(text, b)
+    assert readme.render(once, b) == once
+    for name in b:  # every block has its markers, and nothing is left unfilled
+        assert f"<!-- results:{name} -->" in once and f"<!-- /results:{name} -->" in once
+    with pytest.raises(ValueError):
+        readme.render("no markers", b)

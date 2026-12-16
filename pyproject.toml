@@ -17,3 +17,4 @@ packages = ["nifty_vol"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["nse_data: needs the NSE bhavcopy files in data/raw/ (not committed); skipped without them"]
