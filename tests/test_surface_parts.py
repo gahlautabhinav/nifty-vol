@@ -40,7 +40,7 @@ def test_parity_ignores_unpaired_dedups_and_needs_five_pairs():
 
 
 def test_parity_robustness_variants():
-    df = _slice(np.arange(95, 106))
+    df = _slice(np.arange(95, 106), vol=200)
     assert parity_forward(df, 100.0, TAU, window=(0.98, 1.02)).n_pairs == 5
     df.loc[df.strike >= 103, "volume"] = 50
     assert parity_forward(df, 100.0, TAU, min_volume=100).n_pairs == 8
