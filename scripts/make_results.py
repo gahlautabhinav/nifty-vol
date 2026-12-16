@@ -310,8 +310,9 @@ def hedge(out: Path, quick: bool):
             ivfail.append({"path": i, "expiry": str(p["expiry"]), "reason": a["iv_reason"]})
             continue
         row = {"path": i, "entry": str(p["entry"]), "expiry": str(p["expiry"]), "n_days": len(p["days"]) - 1,
-               "K": p["K"], "lot": p["lot"], "F0": float(p["F"][0]), "C0": float(p["marks"][0]),
-               "F_T_settle": float(p["F"][-1]), "settle_minus_underlying": p["settle_minus_underlying"],
+               "K": p["K"], "lot": p["lot"],  # no raw NSE price is written to results/ (redistribution, §1.1)
+               "parity_minus_futures_bps": (p["F_parity"] / float(p["F"][0]) - 1) * 1e4,
+               "settle_minus_underlying": p["settle_minus_underlying"],
                "parity": {"D": p["D"], "r": p["r"], "n_pairs": p["n_pairs"], "F": p["F_parity"],
                           "r_outside_0_15pct": not R_FLAG[0] <= p["r"] <= R_FLAG[1]},
                "sigma_real": a["sigma_real"],
@@ -335,8 +336,8 @@ def hedge(out: Path, quick: bool):
         n = len(m)
         pool["model"].append(pd.DataFrame({"pnl": m.pnl, "x": m.gamma_term, "last3": np.arange(n) >= n - 3}))
         pool["market"].append(pd.DataFrame({"pnl": k.pnl, "x": k.gamma_term, "v": k.vega_dsigma, "last3": np.arange(n) >= n - 3}))
-        daily.append(pd.DataFrame({"path": i, "date": [str(d) for d in p["days"][:-1]], "F": m.F, "tau": m.tau,
-                                   "mark_model": m.mark, "mark_market": k.mark, "option_flagged": p["flagged"][:-1],
+        daily.append(pd.DataFrame({"path": i, "date": [str(d) for d in p["days"][:-1]], "tau": m.tau,  # derived columns only
+                                   "option_flagged": p["flagged"][:-1],
                                    "delta": m.delta, "gamma": m.gamma, "pnl_model": m.pnl, "cost_6bps": a["model6"].cost,
                                    "gamma_term": m.gamma_term, "pnl_market": k.pnl, "iv_market": k.iv_mkt,
                                    "iv_market_flagged": k.iv_flagged,

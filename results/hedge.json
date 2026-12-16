@@ -29,6 +29,7 @@
    "n_days": 24,
    "K": 26050.0,
    "lot": 75,
+   "parity_minus_futures_bps": 3.78698432313751,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9866506882395556,
@@ -78,6 +79,7 @@
    "n_days": 18,
    "K": 26100.0,
    "lot": 65,
+   "parity_minus_futures_bps": -0.061273052576193976,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9950814450490328,
@@ -127,6 +129,7 @@
    "n_days": 20,
    "K": 25400.0,
    "lot": 65,
+   "parity_minus_futures_bps": -0.12750712059972358,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9926917647058823,
@@ -176,6 +179,7 @@
    "n_days": 22,
    "K": 25600.0,
    "lot": 65,
+   "parity_minus_futures_bps": -2.5399581891805134,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9912404524886886,
@@ -225,6 +229,7 @@
    "n_days": 18,
    "K": 22450.0,
    "lot": 65,
+   "parity_minus_futures_bps": 21.323036927163308,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 1.043201275293976,
@@ -276,6 +281,7 @@
    "n_days": 19,
    "K": 24100.0,
    "lot": 65,
+   "parity_minus_futures_bps": 6.920101729042116,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9923998773529547,
@@ -325,6 +331,7 @@
    "n_days": 23,
    "K": 24000.0,
    "lot": 65,
+   "parity_minus_futures_bps": 4.617498742729431,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9874149538242973,
@@ -374,6 +381,7 @@
    "n_days": 20,
    "K": 24000.0,
    "lot": 65,
+   "parity_minus_futures_bps": 5.826906224248862,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9844256552087438,
@@ -423,6 +431,7 @@
    "n_days": 20,
    "K": 24100.0,
    "lot": 65,
+   "parity_minus_futures_bps": 2.302086628751532,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.989001727049433,
@@ -472,6 +481,7 @@
    "n_days": 24,
    "K": 24450.0,
    "lot": 65,
+   "parity_minus_futures_bps": 0.4528687629745676,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9975410036719676,
@@ -521,6 +531,7 @@
    "n_days": 18,
    "K": 22850.0,
    "lot": 65,
+   "parity_minus_futures_bps": 3.842804335898453,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9828423840611161,
@@ -570,6 +581,7 @@
    "n_days": 18,
    "K": 22850.0,
    "lot": 65,
+   "parity_minus_futures_bps": -1.5882706073422348,
    "settle_minus_underlying": 0.0,
    "parity": {
     "D": 0.9835091613812509,

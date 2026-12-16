@@ -64,5 +64,7 @@ def test_hedge_quick(tmp_path):
     assert {"value", "target", "pass"} <= res["target_11"].keys()
     header = (tmp_path / "hedge_paths.csv").read_text().splitlines()[0].split(",")
     assert {"option_flagged", "iv_market_flagged", "pnl_model", "gamma_term"} <= set(header)
+    assert not {"F", "mark_model", "mark_market", "close"} & set(header)  # no raw NSE prices in results/
+    assert not {"F0", "C0", "F_T_settle"} & set(res["paths"][0])
     for f in ("hedge_regression", "vrp"):
         assert (tmp_path / "figures" / f"{f}.png").stat().st_size > 0
