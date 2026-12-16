@@ -95,3 +95,101 @@ def test_realised_vol_and_ols():
     assert (s, i, r2) == pytest.approx((3, 2, 1))
     coef, i, r2 = ols(3 * x - x**2 + 1, np.c_[x, x**2])
     assert coef == pytest.approx([3, -1]) and i == pytest.approx(1) and r2 == pytest.approx(1)
+
+
+# ---- Task 3.2: paths from bhavcopy rows -------------------------------------------------
+
+from nifty_vol.bsm import black76_price  # noqa: E402
+from nifty_vol.hedge import analyse_path, build_paths, choose_window, hedge_rows  # noqa: E402
+from nifty_vol.tradedays import trading_days  # noqa: E402
+
+MONTHLY = [date(2025, 11, 25), date(2025, 12, 30), date(2026, 1, 27), date(2026, 2, 24), date(2026, 3, 30),
+           date(2026, 4, 28), date(2026, 5, 26), date(2026, 6, 30), date(2026, 7, 28), date(2026, 8, 25),
+           date(2026, 9, 29), date(2026, 10, 27), date(2026, 11, 23)]
+
+
+def test_choose_window_fallback():
+    cal = trading_days(date(2025, 11, 1), date(2026, 12, 31))
+    have = set(cal)
+    n, why, exp = choose_window(MONTHLY, cal, have)
+    assert n == 12 and exp == MONTHLY
+    n, why, exp = choose_window(MONTHLY, cal, have - {date(2026, 2, 10)})
+    assert n == 6 and exp == MONTHLY[6:] and "2026-02-10" in why
+    n, why, exp = choose_window(MONTHLY, cal, have - {date(2026, 2, 10), date(2026, 7, 1)})
+    assert n == 0 and exp == [] and "2026-07-01" in why
+
+
+CAL = [date(2026, 1, d) for d in (5, 6, 7, 8, 9)]  # entry 01-05, expiry 01-09: tau0 = 4/252
+
+
+def _day(d, E, F, sigma=0.15, r=0.06, vols=None, strikes=range(23500, 24600, 100), lot=65, settle=None):
+    """Rows for one day: futures + calls/puts of expiry E priced by Black-76 (parity holds exactly)."""
+    tau = sum(d < x <= E for x in CAL) / 252
+    rows = [dict(date=d, expiry=E, kind="FUT", strike=np.nan, close=F, settle=settle or F, underlying=F - 1.0,
+                 volume=1000, oi=1000, lot=lot)]
+    for K in strikes:
+        for cp, kind in ((1, "CE"), (-1, "PE")):
+            p = float(black76_price(F, K, tau, r, sigma, cp))
+            v = (vols or {}).get((K, kind), 100)
+            rows.append(dict(date=d, expiry=E, kind=kind, strike=float(K), close=round(p, 2), settle=p,
+                             underlying=F - 1.0, volume=v, oi=500, lot=lot))
+    return rows
+
+
+def _rows(kw=None):
+    kw = kw or {}
+    E = CAL[-1]
+    Fs = [24020.0, 24100.0, 23950.0, 24210.0, 24150.0]
+    out = []
+    for i, (d, F) in enumerate(zip(CAL, Fs)):
+        out += _day(d, E, F, **(kw.get(i, {})))
+    return pd.DataFrame(out)
+
+
+def test_build_path_basic():
+    paths, dropped = build_paths(_rows(), CAL, [CAL[0], CAL[-1]])
+    assert dropped == [] and len(paths) == 1
+    p = paths[0]
+    assert p["K"] == 24000.0 and p["lot"] == 65 and p["entry"] == CAL[0]
+    assert p["tau"][0] == pytest.approx(4 / 252) and p["tau"][-1] == 0
+    assert p["F"][0] == 24020.0 and p["F"][-1] == 24150.0
+    assert p["D"] == pytest.approx(np.exp(-0.06 * 4 / 252), abs=2e-5)
+    assert not p["flagged"].any()
+
+
+def test_zero_volume_atm_uses_nearest_traded_strike():
+    rows = _rows({0: {"vols": {(24000, "CE"): 0}}})
+    p = build_paths(rows, CAL, [CAL[0], CAL[-1]])[0][0]
+    assert p["K"] in (23900.0, 24100.0)
+    assert p["K"] == 24100.0  # |24020 - 24100| = 80 < 120
+
+
+def test_flagged_day_carries_prior_close():
+    rows = _rows({2: {"vols": {(24000, "CE"): 0}}})
+    p = build_paths(rows, CAL, [CAL[0], CAL[-1]])[0][0]
+    assert list(p["flagged"]) == [False, False, True, False, False]
+    assert p["marks"][2] == p["marks"][1]
+
+
+def test_thin_entry_parity_drops_path():
+    rows = _rows({0: {"strikes": range(23800, 24200, 100)}})  # 4 pairs < 5
+    paths, dropped = build_paths(rows, CAL, [CAL[0], CAL[-1]])
+    assert paths == [] and dropped[0]["expiry"] == "2026-01-09"
+
+
+def test_hedge_rows_keeps_nearest_two_monthly():
+    E1, E2, E3 = date(2026, 1, 27), date(2026, 2, 24), date(2026, 3, 30)
+    wk = date(2026, 1, 13)
+    df = pd.DataFrame([dict(date=date(2026, 1, 12), expiry=e, kind="FUT", strike=np.nan, close=1.0, settle=1.0,
+                            underlying=1.0, volume=1, oi=1, lot=65) for e in (wk, E1, E2, E3)])
+    assert set(hedge_rows(df, date(2026, 1, 12)).expiry) == {E1, E2}
+
+
+def test_analyse_path_model_mark_equals_entry_close():
+    p = build_paths(_rows(), CAL, [CAL[0], CAL[-1]])[0][0]
+    a = analyse_path(p, p["r"])
+    assert a["iv_reason"] == "ok"
+    assert a["model"].mark.iloc[0] == pytest.approx(p["marks"][0], abs=1e-6)
+    assert a["sigma_imp"] == pytest.approx(0.15, abs=2e-3)  # closes rounded to 0.01
+    assert a["pnl_unit"][0] - a["pnl_unit"][6] == pytest.approx(a["model6"].cost.sum()) and a["model6"].cost.sum() > 0
+    assert a["pnl_rs"][0] == pytest.approx(65 * a["pnl_unit"][0])
