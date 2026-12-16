@@ -44,6 +44,7 @@ def test_f_ref_monthly_and_weekly():
     monthly = {date(2026, 11, 23), date(2026, 12, 29)}
     assert f_ref(fut, date(2026, 12, 29), monthly) == 102.0
     assert f_ref(fut, date(2026, 11, 17), monthly) == 101.0  # weekly: nearest monthly futures
+    assert f_ref(fut, date(2026, 12, 15), monthly) == 102.0  # nearer Dec than Nov: not the front month
     with pytest.raises(ValueError):
         f_ref(fut, date(2027, 1, 25), monthly | {date(2027, 1, 25)})
 

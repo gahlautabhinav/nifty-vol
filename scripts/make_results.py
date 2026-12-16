@@ -178,10 +178,20 @@ def surface(out: Path, quick: bool):
         outs.append(o)
         print(d, "fitted", len(o["slices"]), "dropped", len(o["dropped"]))
     res = summarise(outs, miss)
-    jan = sorted(e for e in expiries_seen if e.year == 2027 and e.month == 1)
+    from nifty_vol.tradedays import holidays
+
+    used = {date.fromisoformat(s["expiry"]) for o in outs for s in o["slices"]}
+    jan = sorted(e for e in used if (e.year, e.month) == (2027, 1))
+    feb = sorted(e for e in used if (e.year, e.month) == (2027, 2))
     res["_meta"] = {"quick": quick, "fig_day": FIG_DAY, "window": [str(x) for x in SURFACE_WINDOW],
-                    "amendment_A1_check": {"jan_2027_expiries_listed": [str(e) for e in jan],
-                                           "before_2027_01_26": all(e < CALENDAR_END.replace(day=26) for e in jan)}}
+                    "amendment_A1_check": {"jan_2027_slice_expiries": [str(e) for e in jan],
+                                           "all_before_2027_01_26": all(e < date(2027, 1, 26) for e in jan)},
+                    "amendment_A2_check": {"feb_2027_slice_expiries": [str(e) for e in feb],
+                                           "listed_2027_holidays_on_or_before_last_feb_expiry":
+                                               [str(h) for h in sorted(holidays()) if h.year == 2027 and feb and h <= feb[-1] and h > date(2027, 1, 26)]},
+                    "implementation": {"svi_bounds": "rho in [-0.999, 0.999], sigma in [1e-4, 5], m in [k_min - 1, k_max + 1], c = a + b*sigma*sqrt(1-rho^2) >= 0",
+                                       "svi_starts": "12: rho {-0.7,-0.3,0.3} x m {0, median k} x sigma {0.02, 0.1}; xtol=ftol=gtol 1e-10, max_nfev 500 per start",
+                                       "weekly_F_ref": "monthly futures whose expiry is nearest the slice expiry (ties to the earlier)"}}
     out.mkdir(parents=True, exist_ok=True)
     (out / "surface.json").write_text(json.dumps(res, indent=1, default=float))
     slices = [s for o in outs for s in o["slices"]]
@@ -258,7 +268,8 @@ def main(argv=None):
         for k in ("parity_forward", "svi_rmse"):
             print(f"{k:22s} {'PASS' if res[k]['pass'] else 'MISS'}  value={res[k]['value']}")
         print(json.dumps({"counts": {k: v for k, v in res["counts"].items() if k != "dropped"}, "arbitrage": res["arbitrage"],
-                          "implied_rate": res["implied_rate"], "A1": res["_meta"]["amendment_A1_check"]}, indent=1, default=float))
+                          "implied_rate": res["implied_rate"], "A1": res["_meta"]["amendment_A1_check"],
+                          "A2": res["_meta"]["amendment_A2_check"]}, indent=1, default=float))
         print(f"done in {time.time() - t0:.0f}s")
         return
     res = pricers(a.out, a.quick)

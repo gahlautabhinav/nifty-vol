@@ -36,7 +36,8 @@ def parity_forward(slice_df: pd.DataFrame, F_ref: float, tau: float) -> ForwardF
 
 def f_ref(day_df: pd.DataFrame, expiry, monthly: set) -> float:
     """Same-expiry futures close for a monthly slice; for a weekly, the close of the monthly
-    futures whose expiry is nearest to the slice's (ties to the earlier)."""
+    futures whose expiry is nearest to the slice's (ties to the earlier). This is our reading
+    of §4 "nearest monthly futures", fixed before any NSE run; it is not always the front month."""
     fut = day_df[day_df.kind == "FUT"]
     if expiry in monthly:
         row = fut[fut.expiry == expiry]

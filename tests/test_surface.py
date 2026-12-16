@@ -46,5 +46,4 @@ def test_thin_slice_dropped():
     df = _day()
     thin = df[(df.expiry != date(2026, 12, 15)) | ((df.strike >= 980) & (df.strike <= 1020))]
     out = run_day(thin, D0, DAYS)
-    assert out["dropped"] == [] or out["dropped"][0]["reason"] in ("fewer than 8 filtered quotes", "fewer than 5 parity pairs")
-    assert out["dropped"][0]["expiry"] == "2026-12-15"
+    assert [(x["expiry"], x["reason"]) for x in out["dropped"]] == [("2026-12-15", "fewer than 8 filtered quotes")]

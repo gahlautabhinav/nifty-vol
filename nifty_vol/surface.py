@@ -29,7 +29,7 @@ def run_day(df: pd.DataFrame, d, cal_days) -> dict:
         fit = parity_forward(sdf, Fr, tau)
         rec = {"date": d.isoformat(), "expiry": e.isoformat(), "tau": tau, "monthly": e in monthly, "F_ref": Fr}
         if fit is None:
-            out["dropped"].append({**rec, "reason": "fewer than 5 parity pairs"})
+            out["dropped"].append({**rec, "reason": "fewer than 5 parity pairs or non-positive D"})
             continue
         rec.update(F=fit.F, D=fit.D, r=fit.r, n_pairs=fit.n_pairs)
         if e in monthly:
@@ -85,7 +85,8 @@ def summarise(days_out: list[dict], missing_days: list) -> dict:
                      "pass": med <= 0.5 and p90 <= 1.5, "n_fitted": len(slices), "max_vol_points": float(vp.max())},
         "arbitrage": {
             "note": "counts as found, no target; checks run on fitted slices (pre-registration §5)",
-            "bound_violations": {"quotes": int(sum(s["bound_violations"] for s in with_fwd))},
+            "bound_violations": {"quotes": int(sum(s["bound_violations"] for s in slices)),
+                                 "note": "OTM-only quotes above the 0.50 floor can only breach the upper bound (D*F or D*K)"},
             "butterfly_monotonicity_raw": {"violations": int(sum(s["bfly_raw_monotonicity"] for s in slices)),
                                            "slices_with_any": sum(s["bfly_raw_monotonicity"] > 0 for s in slices)},
             "butterfly_convexity_raw": {"violations": int(sum(s["bfly_raw_convexity"] for s in slices)),

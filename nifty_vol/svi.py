@@ -25,7 +25,11 @@ def _unpack(z):
 
 def fit_svi(k, w, tau) -> SVIFit | None:
     """Unweighted least squares in total variance from a fixed grid of starting points.
-    Constraints b >= 0, |rho| < 1, s > 0, a + b*s*sqrt(1 - rho^2) >= 0. None if n < 8."""
+    Constraints b >= 0, |rho| < 1, s > 0, a + b*s*sqrt(1 - rho^2) >= 0. None if n < 8.
+
+    Implementation bounds beyond the pre-registration (they can only raise the RMSE):
+    |rho| <= 0.999, s in [1e-4, 5], m in [k_min - 1, k_max + 1]. 12 starting points,
+    tolerances 1e-10, at most 500 evaluations per start; all fixed before any NSE fit."""
     k, w = np.asarray(k, float), np.asarray(w, float)
     if len(k) < 8:
         return None
