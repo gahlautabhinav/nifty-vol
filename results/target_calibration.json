@@ -1,0 +1,67 @@
+{
+ "greeks_preregistered": {
+  "points": 320,
+  "failures": {
+   "delta": 0,
+   "gamma": 0,
+   "vega": 0,
+   "theta": 0,
+   "rho": 0
+  },
+  "total_failures": 0
+ },
+ "greeks_earlier_fixed_bumps": {
+  "points": 320,
+  "failures": {
+   "delta": 0,
+   "gamma": 8,
+   "vega": 12,
+   "theta": 6,
+   "rho": 0
+  },
+  "total_failures": 26
+ },
+ "reachability": {
+  "n_paths": 50000,
+  "seed": 7,
+  "asian_control_variate_factor": 2706.3,
+  "barrier_mc": 6.8835,
+  "barrier_se": 0.0448,
+  "barrier_bgk_ref": 6.9095,
+  "barrier_abs_diff": 0.0259,
+  "barrier_tolerance": 0.1689
+ },
+ "hedge": {
+  "setup": "12 paths x 23 trading days, GBM, F0=25000, ATM strike (50-pt grid), sigma_imp=0.12, r=0.065, dt=1/252, model marks, per unit, 200 seeded sets (seeds 0-199) per realised vol",
+  "pass_rates": [
+   {
+    "sigma_real": 0.08,
+    "all_days_0.9_1.1_r2_0.9": 0.46,
+    "ex_last3_0.9_1.1_r2_0.9": 1.0,
+    "ex_last3_0.85_1.15_r2_0.85 (pre-registered)": 1.0,
+    "all_days_0.8_1.2_r2_0.8": 0.94
+   },
+   {
+    "sigma_real": 0.12,
+    "all_days_0.9_1.1_r2_0.9": 0.88,
+    "ex_last3_0.9_1.1_r2_0.9": 0.98,
+    "ex_last3_0.85_1.15_r2_0.85 (pre-registered)": 0.995,
+    "all_days_0.8_1.2_r2_0.8": 0.98
+   },
+   {
+    "sigma_real": 0.16,
+    "all_days_0.9_1.1_r2_0.9": 0.76,
+    "ex_last3_0.9_1.1_r2_0.9": 0.915,
+    "ex_last3_0.85_1.15_r2_0.85 (pre-registered)": 0.975,
+    "all_days_0.8_1.2_r2_0.8": 0.955
+   },
+   {
+    "sigma_real": 0.2,
+    "all_days_0.9_1.1_r2_0.9": 0.57,
+    "ex_last3_0.9_1.1_r2_0.9": 0.77,
+    "ex_last3_0.85_1.15_r2_0.85 (pre-registered)": 0.925,
+    "all_days_0.8_1.2_r2_0.8": 0.905
+   }
+  ]
+ }
+}
