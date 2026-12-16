@@ -10,6 +10,7 @@ import argparse
 import json
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import matplotlib
@@ -172,7 +173,7 @@ def surface(out: Path, quick: bool):
         expiries_seen |= set(df.expiry)
         o = run_day(df, d, cal)
         if d.isoformat() == FIG_DAY or (quick and d == days[-1]):
-            fig_day = o
+            fig_day = {"slices": o["slices"], "quotes": o["quotes"]}
         o["quotes"] = None  # ponytail: keep quotes for the figure day only (low RAM)
         outs.append(o)
         print(d, "fitted", len(o["slices"]), "dropped", len(o["dropped"]))
@@ -214,7 +215,7 @@ def _surface_figures(day, slices, figdir, np, svi_w):
     cols = 3
     fig, axes = plt.subplots((n + cols - 1) // cols, cols, figsize=(10, 3.0 * ((n + cols - 1) // cols)), dpi=130, squeeze=False)
     for ax, s in zip(axes.flat, fit):
-        q = day["quotes"][__import__("datetime").date.fromisoformat(s["expiry"])]
+        q = day["quotes"][date.fromisoformat(s["expiry"])]
         k = np.linspace(*s["k_range"], 201)
         ax.plot(k, np.sqrt(svi_w(k, *s["svi"]) / s["tau"]) * 100, color=BLUE, lw=2)
         ax.scatter(q.k, q.iv.astype(float) * 100, s=14, color=INK, zorder=3)

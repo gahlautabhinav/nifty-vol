@@ -30,7 +30,7 @@ def test_tau_week_with_holiday(tmp_path):
 def test_tau_beyond_calendar_raises():
     days = trading_days(date(2026, 11, 2), CALENDAR_END)
     with pytest.raises(ValueError):
-        tau_trading(date(2026, 11, 2), date(2027, 2, 23), days)
+        tau_trading(date(2026, 11, 2), date(2027, 3, 30), days)
 
 
 def test_real_calendar_november_2026():
