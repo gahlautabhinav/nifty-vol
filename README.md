@@ -166,6 +166,7 @@ The T-bill rate is a calendar-year rate applied to τ in trading days / 252, the
 
 - **NSE files are not committed** (NSE's terms restrict redistribution). `scripts/fetch_bhavcopy.py fetch` downloads them into `data/raw/`; if NSE blocks the script, download the listed dates by hand under the same names. `verify` checks them against `data/checksums.sha256` and checks the holiday list both ways (every trading day has a file; no listed holiday has one, from `data/holiday_probe.csv`).
 - **What is committed** is derived output only: fitted forwards, discount factors and SVI parameters (`results/svi_params.csv`), aggregate counts (`results/surface.json`), the hedge results (`results/hedge.json`) and a daily hedge file with derived columns only (`results/hedge_paths.csv`: delta, gamma, P&L, gamma term, implied vol; no NSE prices), and figures.
+- **History:** before first publication, result files in the P3–P4 commits were rewritten to drop raw NSE price columns; no reported number changed. Commit dates are the original ones.
 - **Calendar:** `data/nse_holidays.csv`, from NSE circulars (cited in the file and in §1.2 of the pre-registration).
 - **RBI 91-day T-bill cut-offs:** `data/rbi_tbill_91d.csv`, one RBI press-release URL per row; `tests/test_rbi_tbill.py` recomputes each yield from its cut-off price.
 
