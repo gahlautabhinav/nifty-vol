@@ -1,0 +1,673 @@
+{
+ "window": {
+  "paths": 12,
+  "why": "all trading days of the 12-path window present",
+  "monthly_expiries_used": [
+   "2025-11-25",
+   "2025-12-30",
+   "2026-01-27",
+   "2026-02-24",
+   "2026-03-30",
+   "2026-04-28",
+   "2026-05-26",
+   "2026-06-30",
+   "2026-07-28",
+   "2026-08-25",
+   "2026-09-29",
+   "2026-10-27",
+   "2026-11-23"
+  ],
+  "missing_files": []
+ },
+ "dropped_paths": [],
+ "entry_iv_failed": [],
+ "paths": [
+  {
+   "path": 1,
+   "entry": "2025-11-25",
+   "expiry": "2025-12-30",
+   "n_days": 24,
+   "K": 26050.0,
+   "lot": 75,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9866506882395556,
+    "r": 0.14111175555826,
+    "n_pairs": 45,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.07771139152998015,
+   "parity_rate": {
+    "sigma_imp": 0.10675431784907558,
+    "vrp": 0.029042926319095427,
+    "pnl_per_unit": {
+     "0": -162.78671292515804,
+     "6": -197.66054088768243
+    },
+    "pnl_rs_per_lot": {
+     "0": -12209.003469386853,
+     "6": -14824.540566576183
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -162.56138140763477,
+   "tbill_rate": {
+    "y_cutoff": 0.053826,
+    "r_cont": 0.05346803635821393,
+    "auction_date": "2025-11-19",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=61644",
+    "D0": 0.9949207493015282,
+    "sigma_imp": 0.10585983325346418,
+    "vrp": 0.028148441723484033,
+    "pnl_per_unit": {
+     "0": -159.19469334963773,
+     "6": -194.4561675635465
+    },
+    "pnl_rs_per_lot": {
+     "0": -11939.60200122283,
+     "6": -14584.212567265988
+    }
+   }
+  },
+  {
+   "path": 2,
+   "entry": "2025-12-30",
+   "expiry": "2026-01-27",
+   "n_days": 18,
+   "K": 26100.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9950814450490328,
+    "r": 0.06902967193906509,
+    "n_pairs": 50,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.09849102594599307,
+   "parity_rate": {
+    "sigma_imp": 0.09432616272572501,
+    "vrp": -0.0041648632202680586,
+    "pnl_per_unit": {
+     "0": -10.594349920896613,
+     "6": -34.8888240039218
+    },
+    "pnl_rs_per_lot": {
+     "0": -688.6327448582799,
+     "6": -2267.773560254917
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -10.626201556559566,
+   "tbill_rate": {
+    "y_cutoff": 0.052579,
+    "r_cont": 0.05223736026373959,
+    "auction_date": "2025-12-24",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=61881",
+    "D0": 0.9962757124074555,
+    "sigma_imp": 0.09420894298056795,
+    "vrp": -0.004282082965425121,
+    "pnl_per_unit": {
+     "0": -10.376192081345815,
+     "6": -34.703032181886805
+    },
+    "pnl_rs_per_lot": {
+     "0": -674.452485287478,
+     "6": -2255.6970918226425
+    }
+   }
+  },
+  {
+   "path": 3,
+   "entry": "2026-01-27",
+   "expiry": "2026-02-24",
+   "n_days": 20,
+   "K": 25400.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9926917647058823,
+    "r": 0.09242189806150358,
+    "n_pairs": 51,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.1424486398803605,
+   "parity_rate": {
+    "sigma_imp": 0.1387120734287504,
+    "vrp": -0.003736566451610107,
+    "pnl_per_unit": {
+     "0": -35.90429556419036,
+     "6": -72.3044096094521
+    },
+    "pnl_rs_per_lot": {
+     "0": -2333.7792116723735,
+     "6": -4699.786624614386
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -35.73153694134641,
+   "tbill_rate": {
+    "y_cutoff": 0.054889,
+    "r_cont": 0.05451682305608876,
+    "auction_date": "2026-01-21",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62074",
+    "D0": 0.9956826148310185,
+    "sigma_imp": 0.1383043871283105,
+    "vrp": -0.004144252752049993,
+    "pnl_per_unit": {
+     "0": -33.92130922460214,
+     "6": -70.42963644896119
+    },
+    "pnl_rs_per_lot": {
+     "0": -2204.8850995991393,
+     "6": -4577.926369182477
+    }
+   }
+  },
+  {
+   "path": 4,
+   "entry": "2026-02-24",
+   "expiry": "2026-03-30",
+   "n_days": 22,
+   "K": 25600.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9912404524886886,
+    "r": 0.10077867013506804,
+    "n_pairs": 51,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.25440667117506394,
+   "parity_rate": {
+    "sigma_imp": 0.12405537911442849,
+    "vrp": -0.13035129206063545,
+    "pnl_per_unit": {
+     "0": 72.28867806227542,
+     "6": 53.91218271568217
+    },
+    "pnl_rs_per_lot": {
+     "0": 4698.764074047903,
+     "6": 3504.2918765193413
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": 72.15464001519118,
+   "tbill_rate": {
+    "y_cutoff": 0.053175999999999994,
+    "r_cont": 0.052826592325715564,
+    "auction_date": "2026-02-18",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62251",
+    "D0": 0.9953987728675696,
+    "sigma_imp": 0.12353686712267961,
+    "vrp": -0.13086980405238433,
+    "pnl_per_unit": {
+     "0": 72.8750842205642,
+     "6": 54.438535086164435
+    },
+    "pnl_rs_per_lot": {
+     "0": 4736.880474336674,
+     "6": 3538.5047806006883
+    }
+   }
+  },
+  {
+   "path": 5,
+   "entry": "2026-03-30",
+   "expiry": "2026-04-28",
+   "n_days": 18,
+   "K": 22450.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 1.043201275293976,
+    "r": -0.592117885411174,
+    "n_pairs": 37,
+    "r_outside_0_15pct": true
+   },
+   "sigma_real": 0.20330527733129072,
+   "parity_rate": {
+    "sigma_imp": 0.2999701576614094,
+    "vrp": 0.09666488033011866,
+    "pnl_per_unit": {
+     "0": -74.53122463646052,
+     "6": -90.08842233133001
+    },
+    "pnl_rs_per_lot": {
+     "0": -4844.5296013699335,
+     "6": -5855.74745153645
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {
+    "below_lower": 7
+   },
+   "pnl_per_unit_market_marks": -77.11592369827095,
+   "tbill_rate": {
+    "y_cutoff": 0.053278,
+    "r_cont": 0.05292725648284648,
+    "auction_date": "2026-03-18",
+    "selection": "fallback: auction rejected (amendment A4)",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62401",
+    "D0": 0.9962266188422907,
+    "sigma_imp": 0.31389030388967487,
+    "vrp": 0.11058502655838415,
+    "pnl_per_unit": {
+     "0": -94.59954880155142,
+     "6": -109.8874239167177
+    },
+    "pnl_rs_per_lot": {
+     "0": -6148.970672100842,
+     "6": -7142.68255458665
+    }
+   }
+  },
+  {
+   "path": 6,
+   "entry": "2026-04-28",
+   "expiry": "2026-05-26",
+   "n_days": 19,
+   "K": 24100.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9923998773529547,
+    "r": 0.10118663101061035,
+    "n_pairs": 46,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.13241248010284865,
+   "parity_rate": {
+    "sigma_imp": 0.1763255588008898,
+    "vrp": 0.04391307869804115,
+    "pnl_per_unit": {
+     "0": -153.56836373963304,
+     "6": -179.0960431630772
+    },
+    "pnl_rs_per_lot": {
+     "0": -9981.943643076147,
+     "6": -11641.242805600019
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -153.50855080589258,
+   "tbill_rate": {
+    "y_cutoff": 0.05215,
+    "r_cont": 0.051813888793029526,
+    "auction_date": "2026-04-22",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62596",
+    "D0": 0.996101018118871,
+    "sigma_imp": 0.1756916505808538,
+    "vrp": 0.04327917047800514,
+    "pnl_per_unit": {
+     "0": -151.4531310342192,
+     "6": -177.09456762960116
+    },
+    "pnl_rs_per_lot": {
+     "0": -9844.453517224249,
+     "6": -11511.146895924076
+    }
+   }
+  },
+  {
+   "path": 7,
+   "entry": "2026-05-26",
+   "expiry": "2026-06-30",
+   "n_days": 23,
+   "K": 24000.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9874149538242973,
+    "r": 0.13876334667616932,
+    "n_pairs": 44,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.12275124627529163,
+   "parity_rate": {
+    "sigma_imp": 0.14764703632145462,
+    "vrp": 0.02489579004616299,
+    "pnl_per_unit": {
+     "0": -151.34131083913047,
+     "6": -184.4470594273714
+    },
+    "pnl_rs_per_lot": {
+     "0": -9837.18520454348,
+     "6": -11989.058862779142
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -151.19145023233355,
+   "tbill_rate": {
+    "y_cutoff": 0.055236,
+    "r_cont": 0.05485912397969839,
+    "auction_date": "2026-05-20",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62772",
+    "D0": 0.9950055305096561,
+    "sigma_imp": 0.1465479085445538,
+    "vrp": 0.023796662269262164,
+    "pnl_per_unit": {
+     "0": -147.25773051930202,
+     "6": -180.65295261476965
+    },
+    "pnl_rs_per_lot": {
+     "0": -9571.752483754632,
+     "6": -11742.441919960027
+    }
+   }
+  },
+  {
+   "path": 8,
+   "entry": "2026-06-30",
+   "expiry": "2026-07-28",
+   "n_days": 20,
+   "K": 24000.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9844256552087438,
+    "r": 0.19778092780880951,
+    "n_pairs": 44,
+    "r_outside_0_15pct": true
+   },
+   "sigma_real": 0.11627546498845914,
+   "parity_rate": {
+    "sigma_imp": 0.133413234541465,
+    "vrp": 0.01713776955300586,
+    "pnl_per_unit": {
+     "0": -146.87585674997547,
+     "6": -179.87462628091592
+    },
+    "pnl_rs_per_lot": {
+     "0": -9546.930688748405,
+     "6": -11691.850708259535
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -146.68275635493873,
+   "tbill_rate": {
+    "y_cutoff": 0.052476,
+    "r_cont": 0.05213569170473741,
+    "auction_date": "2026-06-24",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63004",
+    "D0": 0.9958707953964498,
+    "sigma_imp": 0.13186024895148524,
+    "vrp": 0.015584783963026094,
+    "pnl_per_unit": {
+     "0": -140.62292228189145,
+     "6": -174.0924556953288
+    },
+    "pnl_rs_per_lot": {
+     "0": -9140.489948322944,
+     "6": -11316.009620196372
+    }
+   }
+  },
+  {
+   "path": 9,
+   "entry": "2026-07-28",
+   "expiry": "2026-08-25",
+   "n_days": 20,
+   "K": 24100.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.989001727049433,
+    "r": 0.13934593389371283,
+    "n_pairs": 45,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.07163465967795582,
+   "parity_rate": {
+    "sigma_imp": 0.11938820386169917,
+    "vrp": 0.04775354418374335,
+    "pnl_per_unit": {
+     "0": -134.50213742166966,
+     "6": -156.978638164585
+    },
+    "pnl_rs_per_lot": {
+     "0": -8742.638932408528,
+     "6": -10203.611480698024
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -134.40387779830385,
+   "tbill_rate": {
+    "y_cutoff": 0.053542,
+    "r_cont": 0.053187787276306374,
+    "auction_date": "2026-07-22",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63210",
+    "D0": 0.99578764400665,
+    "sigma_imp": 0.11857605041751058,
+    "vrp": 0.046941390739554764,
+    "pnl_per_unit": {
+     "0": -132.3044256731181,
+     "6": -154.94419801793137
+    },
+    "pnl_rs_per_lot": {
+     "0": -8599.787668752675,
+     "6": -10071.372871165539
+    }
+   }
+  },
+  {
+   "path": 10,
+   "entry": "2026-08-25",
+   "expiry": "2026-09-29",
+   "n_days": 24,
+   "K": 24450.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9975410036719676,
+    "r": 0.02585125856147327,
+    "n_pairs": 44,
+    "r_outside_0_15pct": false
+   },
+   "sigma_real": 0.09944285875404894,
+   "parity_rate": {
+    "sigma_imp": 0.09383912640857646,
+    "vrp": -0.005603732345472484,
+    "pnl_per_unit": {
+     "0": -18.06511717869685,
+     "6": -34.58354649857777
+    },
+    "pnl_rs_per_lot": {
+     "0": -1174.2326166152952,
+     "6": -2247.9305224075547
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": -18.08013516138382,
+   "tbill_rate": {
+    "y_cutoff": 0.052603,
+    "r_cont": 0.05226104965486806,
+    "auction_date": "2026-08-19",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63401",
+    "D0": 0.9950351231241767,
+    "sigma_imp": 0.094084766018068,
+    "vrp": -0.005358092735980938,
+    "pnl_per_unit": {
+     "0": -18.329245160862122,
+     "6": -34.80491124282685
+    },
+    "pnl_rs_per_lot": {
+     "0": -1191.400935456038,
+     "6": -2262.3192307837453
+    }
+   }
+  },
+  {
+   "path": 11,
+   "entry": "2026-09-29",
+   "expiry": "2026-10-27",
+   "n_days": 18,
+   "K": 22850.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9828423840611161,
+    "r": 0.24229118815570463,
+    "n_pairs": 44,
+    "r_outside_0_15pct": true
+   },
+   "sigma_real": 0.1555059835795635,
+   "parity_rate": {
+    "sigma_imp": 0.13348575434898646,
+    "vrp": -0.022020229230577032,
+    "pnl_per_unit": {
+     "0": 16.89812421303253,
+     "6": -22.08598886799463
+    },
+    "pnl_rs_per_lot": {
+     "0": 1098.3780738471146,
+     "6": -1435.589276419651
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {},
+   "pnl_per_unit_market_marks": 16.787500798679986,
+   "tbill_rate": {
+    "y_cutoff": 0.053899999999999997,
+    "r_cont": 0.053541055790660666,
+    "auction_date": "2026-09-23",
+    "selection": "A3",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63649",
+    "D0": 0.9961829424276695,
+    "sigma_imp": 0.13165415410677475,
+    "vrp": -0.023851829472788744,
+    "pnl_per_unit": {
+     "0": 25.236595520701243,
+     "6": -14.414466526988846
+    },
+    "pnl_rs_per_lot": {
+     "0": 1640.3787088455808,
+     "6": -936.940324254275
+    }
+   }
+  },
+  {
+   "path": 12,
+   "entry": "2026-10-27",
+   "expiry": "2026-11-23",
+   "n_days": 18,
+   "K": 22850.0,
+   "lot": 65,
+   "settle_minus_underlying": 0.0,
+   "parity": {
+    "D": 0.9835091613812509,
+    "r": 0.23279656562870832,
+    "n_pairs": 44,
+    "r_outside_0_15pct": true
+   },
+   "sigma_real": 0.17941996017979667,
+   "parity_rate": {
+    "sigma_imp": 0.15907787995126602,
+    "vrp": -0.02034208022853065,
+    "pnl_per_unit": {
+     "0": 34.12922250319925,
+     "6": 19.424034920099473
+    },
+    "pnl_rs_per_lot": {
+     "0": 2218.3994627079514,
+     "6": 1262.5622698064658
+    }
+   },
+   "flagged_option_days": 0,
+   "market_iv_flags": {
+    "below_lower": 3
+   },
+   "pnl_per_unit_market_marks": 33.96740694400406,
+   "tbill_rate": {
+    "y_cutoff": 0.057281000000000006,
+    "r_cont": 0.056875837415041194,
+    "auction_date": "2026-10-14",
+    "selection": "fallback: auction rejected (amendment A4)",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63803",
+    "D0": 0.9959456812170937,
+    "sigma_imp": 0.15710697084700098,
+    "vrp": -0.022312989332795685,
+    "pnl_per_unit": {
+     "0": 33.923041377459015,
+     "6": 19.19221781777774
+    },
+    "pnl_rs_per_lot": {
+     "0": 2204.997689534836,
+     "6": 1247.494158155553
+    }
+   }
+  }
+ ],
+ "target_11": {
+  "value": {
+   "slope": 1.0061290489249162,
+   "intercept": -0.07567792621775624,
+   "r2": 0.9930282486515905,
+   "n": 208
+  },
+  "target": "view without the last 3 trading days of each path: slope in [0.85, 1.15] and R^2 >= 0.85",
+  "pass": true
+ },
+ "all_days_view": {
+  "slope": 0.9971574144281883,
+  "intercept": -0.39472832835532584,
+  "r2": 0.9109381501379541,
+  "n": 244,
+  "target": null
+ },
+ "target_12": {
+  "vrp": {
+   "parity_rate": {
+    "n": 12,
+    "mean_vrp": 0.006099102132756138,
+    "paths_sigma_imp_gt_real": 6
+   },
+   "tbill_rate": {
+    "n": 12,
+    "mean_vrp": 0.0064597020350242946,
+    "paths_sigma_imp_gt_real": 6
+   }
+  },
+  "market_marked": {
+   "all_days": {
+    "gamma_only_r2": 0.20586828310887195,
+    "gamma_plus_vega_r2": 0.41048588672441455,
+    "n": 244
+   },
+   "ex_last3": {
+    "gamma_only_r2": 0.2181728108090476,
+    "gamma_plus_vega_r2": 0.4429608353193015,
+    "n": 208
+   },
+   "flagged_option_days": 0,
+   "market_iv_failures": {
+    "below_lower": 10
+   }
+  },
+  "target": null
+ },
+ "_meta": {
+  "quick": false,
+  "pnl_units": "per unit = index points per 1 unit of the index; Rs per lot = per unit x entry-day lot",
+  "market_iv_rule": "solved on the day's futures close with D_t = exp(-r tau_t); no solution -> previous day's IV carried, flagged; no IV at expiry (tau = 0), so the last day's d-sigma is 0",
+  "vega_in_market_view": "Black-76 vega at day t's market IV",
+  "rates": "primary: entry parity r = -ln D / tau_0; sensitivity (amendment A3): RBI 91-day T-bill, r = (365/91) ln(1 + y 91/365); amendment A4: if the selected auction has no cut-off (all bids rejected), the most recent earlier 91-day auction with one"
+ }
+}
