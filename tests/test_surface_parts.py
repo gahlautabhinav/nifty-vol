@@ -39,6 +39,15 @@ def test_parity_ignores_unpaired_dedups_and_needs_five_pairs():
     assert parity_forward(_slice([96, 98, 100, 102, 104], vol=0), F_ref=100.0, tau=TAU) is None  # illiquid
 
 
+def test_parity_robustness_variants():
+    df = _slice(np.arange(95, 106))
+    assert parity_forward(df, 100.0, TAU, window=(0.98, 1.02)).n_pairs == 5
+    df.loc[df.strike >= 103, "volume"] = 50
+    assert parity_forward(df, 100.0, TAU, min_volume=100).n_pairs == 8
+    fit = parity_forward(df.assign(settle=df.close), 100.0, TAU, price="settle")
+    assert fit.F == pytest.approx(F, abs=1e-10)
+
+
 def test_f_ref_monthly_and_weekly():
     fut = pd.DataFrame(dict(kind="FUT", expiry=[date(2026, 11, 23), date(2026, 12, 29)], close=[101.0, 102.0]))
     monthly = {date(2026, 11, 23), date(2026, 12, 29)}

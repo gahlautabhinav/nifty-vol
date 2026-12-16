@@ -16,14 +16,17 @@ def _liquid(df: pd.DataFrame) -> pd.DataFrame:
     return df[(df.volume > 0) & (df.oi > 0)]
 
 
-def parity_forward(slice_df: pd.DataFrame, F_ref: float, tau: float) -> ForwardFit | None:
+def parity_forward(slice_df: pd.DataFrame, F_ref: float, tau: float, window=(0.95, 1.05), min_volume=0,
+                   price="close") -> ForwardFit | None:
     """OLS of C - P on K over strikes where both legs pass the liquidity filter and
-    0.95 <= K/F_ref <= 1.05. Slope = -D, intercept = D*F. None if fewer than 5 pairs."""
+    0.95 <= K/F_ref <= 1.05. Slope = -D, intercept = D*F. None if fewer than 5 pairs.
+    The keyword arguments exist only for the reported robustness check (make_results.py
+    rate-check); the pre-registered fit uses the defaults."""
     opt = _liquid(slice_df[slice_df.kind.isin(["CE", "PE"])])
-    opt = opt[(opt.strike / F_ref >= 0.95) & (opt.strike / F_ref <= 1.05)]
+    opt = opt[(opt.volume >= min_volume) & (opt.strike / F_ref >= window[0]) & (opt.strike / F_ref <= window[1])]
     # ponytail: duplicate (strike, type) rows keep the most traded one
     opt = opt.sort_values("volume", ascending=False).drop_duplicates(["strike", "kind"])
-    wide = opt.pivot(index="strike", columns="kind", values="close").dropna()
+    wide = opt.pivot(index="strike", columns="kind", values=price).dropna()
     if len(wide) < 5 or "CE" not in wide or "PE" not in wide:
         return None
     K = wide.index.to_numpy(float)

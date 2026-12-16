@@ -421,9 +421,48 @@ def _hedge_figures(mod, table, res, figdir, np):
     plt.close(fig)
 
 
+RATE_VARIANTS = {  # robustness check of the parity-implied rate (reported, no target; P2 review)
+    "pre_registered": {},
+    "strikes_0.98_1.02": {"window": (0.98, 1.02)},
+    "both_legs_volume_ge_100": {"min_volume": 100},
+    "settlement_prices": {"price": "settle"},
+}
+
+
+def rate_check(out: Path, quick: bool):
+    """Median parity-implied rate over the surface slices under each variant of RATE_VARIANTS."""
+    import numpy as np
+
+    from nifty_vol.data import load_bhavcopy, monthly_expiries, surface_slices
+    from nifty_vol.forward import f_ref, parity_forward
+    from nifty_vol.tradedays import CALENDAR_END, SURFACE_WINDOW, missing_days, raw_path, tau_trading, trading_days
+
+    raw = ROOT / "data" / "raw"
+    cal = trading_days(SURFACE_WINDOW[0], CALENDAR_END)
+    days = trading_days(*SURFACE_WINDOW)[: 2 if quick else None]
+    rates = {k: [] for k in RATE_VARIANTS}
+    for d in days:
+        if d in missing_days([d], raw):
+            continue
+        df = load_bhavcopy(raw_path(raw, d))
+        monthly = monthly_expiries(set(df.expiry))
+        for e in surface_slices(sorted(set(df.loc[df.kind != "FUT", "expiry"])), d, cal):
+            sdf, tau, Fr = df[df.expiry == e], tau_trading(d, e, cal), f_ref(df, e, monthly)
+            for k, kw in RATE_VARIANTS.items():
+                fit = parity_forward(sdf, Fr, tau, **kw)
+                if fit is not None:
+                    rates[k].append(fit.r)
+    res = {k: {"n_slices": len(v), "median_r": float(np.median(v)), "p25_r": float(np.percentile(v, 25)),
+               "p75_r": float(np.percentile(v, 75))} for k, v in rates.items()}
+    res["_meta"] = {"quick": quick, "note": "reported, no target; rate r = -ln D / tau from the parity OLS"}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "parity_rate_check.json").write_text(json.dumps(res, indent=1))
+    return res
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("part", choices=["pricers", "seed-robustness", "surface", "hedge"])
+    p.add_argument("part", choices=["pricers", "seed-robustness", "surface", "hedge", "rate-check"])
     p.add_argument("--quick", action="store_true")
     p.add_argument("--out", type=Path, default=Path("results"))
     a = p.parse_args(argv)
@@ -433,6 +472,10 @@ def main(argv=None):
     if a.part == "seed-robustness":
         for k, v in seed_robustness(a.out, a.quick).items():
             print(f"{k:22s} {v['passes']}/{v['seed_sets']} pass  min={v['min']:.4g} median={v['median']:.4g} max={v['max']:.4g}")
+        print(f"done in {time.time() - t0:.0f}s")
+        return
+    if a.part == "rate-check":
+        print(json.dumps(rate_check(a.out, a.quick), indent=1))
         print(f"done in {time.time() - t0:.0f}s")
         return
     if a.part == "hedge":
