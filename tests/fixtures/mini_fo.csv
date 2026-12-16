@@ -1,0 +1,7 @@
+TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4
+2026-11-02,2026-11-02,FO,NSE,IDF,1,,NIFTY,,2026-11-24,2026-11-24,,,,,,,1003.5,,,1000.0,1003.4,500,,900,,,F1,65,,,,,
+2026-11-02,2026-11-02,FO,NSE,IDO,1,,NIFTY,,2026-11-24,2026-11-24,1000,CE,,,,,20.5,,,1000.0,20.4,100,,50,,,F1,65,,,,,
+2026-11-02,2026-11-02,FO,NSE,IDO,1,,NIFTY,,2026-11-24,2026-11-24,1000,PE,,,,,17.0,,,1000.0,17.1,120,,60,,,F1,65,,,,,
+2026-11-02,2026-11-02,FO,NSE,IDO,1,,NIFTY,,2026-12-29,2026-12-29,1050,CE,,,,,4.1,,,1000.0,4.0,0,,0,,,F1,65,,,,,
+2026-11-02,2026-11-02,FO,NSE,IDO,1,,BANKNIFTY,,2026-11-24,2026-11-24,1000,CE,,,,,30,,,1000.0,30,5,,5,,,F1,65,,,,,
+2026-11-02,2026-11-02,FO,NSE,STO,1,,NIFTY,,2026-11-24,2026-11-24,1000,CE,,,,,1,,,1000.0,1,5,,5,,,F1,65,,,,,
