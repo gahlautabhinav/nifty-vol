@@ -57,3 +57,13 @@ Both values come from RBI's own press releases, so A3's "no other source is subs
 **When.** Before any T-bill-rate hedge result existed, and before the full hedge run. One earlier smoke run (`make_results.py hedge --quick`, the last two paths, output discarded) had computed the last two paths, entering 2026-09-29 and 2026-10-27, at the parity rate only; no T-bill-rate number was computed for any path. (Corrected after the P3 review: the first version of this sentence named only the 2026-10-27 path.)
 
 **Effect on targets.** None. The two affected rows of the A3 per-path table are marked "fallback: auction rejected" with the auction date used. All twelve RBI values, with URLs, are in `data/rbi_tbill_91d.csv`; `tests/test_rbi_tbill.py` recomputes each yield from its cut-off price.
+
+## A5 — 2026-12-16: what target 11 detects (wording of §8.1)
+
+**What changed.** Only the description of what the target-11 check can detect. §8.1 says the chosen band is one that correct code passes "while still failing for a wrong delta, gamma or financing term". That holds for delta and gamma, not for financing. The sentence should read: "while still failing for a wrong delta or gamma term. A wrong premium-financing term is not detected: it shifts the intercept, which has no target, and leaves the slope and R² essentially unchanged." The band, the target, the data and the result are unchanged.
+
+**Why.** Premium financing is r·C_t·dt per day. Over a path it is small and nearly constant from day to day, so an error in it moves the regression's intercept and hardly moves its slope or R². On one synthetic 12-path set (implied 12%, r = 6.5%), flipping the sign of the financing term moved the intercept from 0.098 to 0.280 and left slope and R² unchanged to three decimals, while a delta off by 0.05 dropped R² from 0.99 to 0.57. `tests/test_hedge.py` pins both: `test_financing_error_shows_only_in_the_intercept` and `test_wrong_delta_fails_the_band`. The calibration script (`scripts/calibrate_targets.py`) never tested a financing error; the original sentence was not checked.
+
+**When.** Found after the P3 results existed (target 11 had already passed: slope 1.006, R² 0.993, n 208), during the P3 review. It corrects a claim about the check, not the check itself, so nothing was re-run or re-chosen.
+
+**Effect on targets.** None. Target 11, its band and its result are unchanged. The README does not say that target 11 validates the financing term; the financing term is covered by the unit tests of the P&L columns (`test_columns_identity_and_lot_scaling`).
